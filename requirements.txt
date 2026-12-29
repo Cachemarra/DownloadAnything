@@ -6,3 +6,4 @@ pydantic>=2.8.2
 python-multipart>=0.0.9
 aiofiles>=24.1.0
 pyinstaller>=6.0.0
+pywebview>=6.0.0

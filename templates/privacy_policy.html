@@ -16,36 +16,36 @@
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet"/>
 
   <style>
-    /* ---- Vellum Minimalist Tokens ---- */
+    /* ---- Studio Vellum Tokens ---- */
     :root {
-      --color-bg:               #fdf7ff;
-      --color-surface-low:      #f8f2fa;
-      --color-surface-mid:      #f2ecf4;
-      --color-surface-high:     #ece6ee;
-      --color-on-surface:       #1d1b20;
-      --color-on-surface-var:   #494551;
-      --color-outline:          #7a7582;
-      --color-outline-var:      #cbc4d2;
-      --color-primary:          #4f378a;
+      --color-bg:               #f8f6fb;
+      --color-surface-low:      #ffffff;
+      --color-surface-mid:      #f1edf7;
+      --color-surface-high:     #e9e3f2;
+      --color-on-surface:       #18151f;
+      --color-on-surface-var:   #534d62;
+      --color-outline:          #7c758c;
+      --color-outline-var:      rgba(79, 55, 138, 0.16);
+      --color-primary:          #5b3fa6;
       --color-on-primary:       #ffffff;
-      --color-primary-container:#6750a4;
+      --color-primary-container:#5b3fa6;
       --color-on-primary-container: #e0d2ff;
-      --shadow-card: 0 4px 32px rgba(0,0,0,0.06), 0 1px 4px rgba(0,0,0,0.04);
+      --shadow-card: 0 8px 30px rgba(32, 22, 58, 0.06), 0 1px 3px rgba(24, 21, 31, 0.04);
     }
     .dark {
-      --color-bg:               #141218;
-      --color-surface-low:      #1d1b20;
-      --color-surface-mid:      #232127;
-      --color-surface-high:     #2b2930;
-      --color-on-surface:       #e6e0e9;
-      --color-on-surface-var:   #cac4d0;
-      --color-outline:          #938f99;
-      --color-outline-var:      #49454f;
-      --color-primary:          #cfbcff;
-      --color-on-primary:       #381e72;
+      --color-bg:               #100f14;
+      --color-surface-low:      #18161f;
+      --color-surface-mid:      #201d29;
+      --color-surface-high:     #282433;
+      --color-on-surface:       #efecf6;
+      --color-on-surface-var:   #b9b2c9;
+      --color-outline:          #867e98;
+      --color-outline-var:      rgba(255, 255, 255, 0.09);
+      --color-primary:          #c9b4ff;
+      --color-on-primary:       #1c103b;
       --color-primary-container:#4f378a;
       --color-on-primary-container: #e9ddff;
-      --shadow-card: 0 0 0 1px rgba(255,255,255,0.06) inset, 0 4px 24px rgba(0,0,0,0.4);
+      --shadow-card: 0 10px 32px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.04) inset;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -314,8 +314,8 @@
           <h2 class="section-title">Local Processing &amp; Storage</h2>
           <p>When you input a URL to fetch metadata or download media, all processing is powered locally on your machine via <strong>yt-dlp</strong> and <strong>ffmpeg</strong>:</p>
           <ul>
-            <li>Media files are downloaded directly to your local system's temporary directory during extraction.</li>
-            <li>Once transferred to your chosen destination folder, temporary files are immediately cleaned up locally.</li>
+            <li>Media files are downloaded to your local temporary staging folder during extraction and saved directly to <code>~/Downloads/DownloadAnything</code> (and <code>Edited/</code> for exported clips) so you can manage and re-edit them locally.</li>
+            <li>Temporary staging files are automatically cleaned up locally.</li>
             <li>No files or metadata ever pass through or get stored on any remote server owned by us.</li>
           </ul>
         </div>

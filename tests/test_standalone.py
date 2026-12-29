@@ -18,7 +18,7 @@ from main import (
 
 
 def test_version_defined():
-    assert __version__ == "1.0.0"
+    assert __version__ == "2.0.0"
 
 
 def test_paths_and_templates_exist():

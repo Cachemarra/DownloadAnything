@@ -16,48 +16,48 @@
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet"/>
 
   <style>
-    /* ---- Vellum Minimalist Tokens ---- */
+    /* ---- Studio Vellum Tokens ---- */
     :root {
-      --color-bg:               #fdf7ff;
-      --color-surface-low:      #f8f2fa;
-      --color-surface-mid:      #f2ecf4;
-      --color-surface-high:     #ece6ee;
-      --color-surface-highest:  #e6e0e9;
-      --color-on-surface:       #1d1b20;
-      --color-on-surface-var:   #494551;
-      --color-outline:          #7a7582;
-      --color-outline-var:      #cbc4d2;
-      --color-primary:          #4f378a;
+      --color-bg:               #f8f6fb;
+      --color-surface-low:      #ffffff;
+      --color-surface-mid:      #f1edf7;
+      --color-surface-high:     #e9e3f2;
+      --color-surface-highest:  #dfd7eb;
+      --color-on-surface:       #18151f;
+      --color-on-surface-var:   #534d62;
+      --color-outline:          #7c758c;
+      --color-outline-var:      rgba(79, 55, 138, 0.16);
+      --color-primary:          #5b3fa6;
       --color-on-primary:       #ffffff;
-      --color-primary-container:#6750a4;
+      --color-primary-container:#5b3fa6;
       --color-on-primary-container: #e0d2ff;
       --color-secondary:        #63597c;
       --color-secondary-container: #e1d4fd;
-      --color-tertiary:         #765b00;
-      --color-tertiary-container:#c9a74d;
+      --color-tertiary:         #a47916;
+      --color-tertiary-container:#f5e6bf;
       --color-on-tertiary-container:#503d00;
-      --shadow-card: 0 4px 32px rgba(0,0,0,0.06), 0 1px 4px rgba(0,0,0,0.04);
+      --shadow-card: 0 8px 30px rgba(32, 22, 58, 0.06), 0 1px 3px rgba(24, 21, 31, 0.04);
     }
     .dark {
-      --color-bg:               #141218;
-      --color-surface-low:      #1d1b20;
-      --color-surface-mid:      #232127;
-      --color-surface-high:     #2b2930;
-      --color-surface-highest:  #36343b;
-      --color-on-surface:       #e6e0e9;
-      --color-on-surface-var:   #cac4d0;
-      --color-outline:          #938f99;
-      --color-outline-var:      #49454f;
-      --color-primary:          #cfbcff;
-      --color-on-primary:       #381e72;
+      --color-bg:               #100f14;
+      --color-surface-low:      #18161f;
+      --color-surface-mid:      #201d29;
+      --color-surface-high:     #282433;
+      --color-surface-highest:  #342f42;
+      --color-on-surface:       #efecf6;
+      --color-on-surface-var:   #b9b2c9;
+      --color-outline:          #867e98;
+      --color-outline-var:      rgba(255, 255, 255, 0.09);
+      --color-primary:          #c9b4ff;
+      --color-on-primary:       #1c103b;
       --color-primary-container:#4f378a;
       --color-on-primary-container: #e9ddff;
       --color-secondary:        #cdc0e9;
       --color-secondary-container: #4b4263;
-      --color-tertiary:         #e7c365;
+      --color-tertiary:         #e8c366;
       --color-tertiary-container:#594400;
       --color-on-tertiary-container:#ffe089;
-      --shadow-card: 0 0 0 1px rgba(255,255,255,0.06) inset, 0 4px 24px rgba(0,0,0,0.4);
+      --shadow-card: 0 10px 32px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.04) inset;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -280,6 +280,7 @@
         <span class="pill"><span class="material-symbols-outlined">dns_off</span>No Central Servers</span>
         <span class="pill"><span class="material-symbols-outlined">shield</span>100% Local Privacy</span>
         <span class="pill"><span class="material-symbols-outlined">audio_file</span>MP3 &amp; MP4</span>
+        <span class="pill"><span class="material-symbols-outlined">movie_edit</span>Built-in Video Editor</span>
         <span class="pill"><span class="material-symbols-outlined">hd</span>Up to 4K Ultra HD</span>
       </div>
 
@@ -335,14 +336,14 @@
         <div class="tech-item">
           <div>
             <div class="tech-name">FFmpeg</div>
-            <div class="tech-desc">Local multimedia processing for high-bitrate MP3 audio conversion</div>
+            <div class="tech-desc">Local multimedia engine for trimming, scaling, FPS/speed control, and audio extraction</div>
           </div>
           <span class="tech-badge">Media Core</span>
         </div>
         <div class="tech-item">
           <div>
-            <div class="tech-name">Vellum Minimalist System</div>
-            <div class="tech-desc">Custom light/dark adaptive interface with Google Newsreader typography</div>
+            <div class="tech-name">Studio Vellum + WKWebView</div>
+            <div class="tech-desc">Native macOS desktop window with adaptive light/dark studio interface</div>
           </div>
           <span class="tech-badge">Interface</span>
         </div>
@@ -350,7 +351,7 @@
 
       <!-- Version -->
       <p style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--color-outline); text-align:center;">
-        Version 1.0.0 &nbsp;·&nbsp; Desktop Edition &nbsp;·&nbsp; © 2026 Download Anything
+        Version 2.0.0 &nbsp;·&nbsp; Desktop Edition &nbsp;·&nbsp; © 2026 Download Anything
       </p>
     </div>
   </main>

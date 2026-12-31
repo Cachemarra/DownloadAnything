@@ -2,376 +2,78 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Privacy Policy – Download Anything</title>
   <meta name="description" content="Privacy Policy for Download Anything local desktop app. We operate no servers and collect no data. All processing occurs locally on your device."/>
-
-  <!-- Favicon -->
   <link rel="icon" type="image/png" href="/static/logo_icon.png"/>
-  <link rel="shortcut icon" type="image/png" href="/static/logo_icon.png"/>
   <link rel="apple-touch-icon" href="/static/logo_icon.png"/>
-
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet"/>
-
-  <style>
-    /* ---- Studio Vellum Tokens ---- */
-    :root {
-      --color-bg:               #f8f6fb;
-      --color-surface-low:      #ffffff;
-      --color-surface-mid:      #f1edf7;
-      --color-surface-high:     #e9e3f2;
-      --color-on-surface:       #18151f;
-      --color-on-surface-var:   #534d62;
-      --color-outline:          #7c758c;
-      --color-outline-var:      rgba(79, 55, 138, 0.16);
-      --color-primary:          #5b3fa6;
-      --color-on-primary:       #ffffff;
-      --color-primary-container:#5b3fa6;
-      --color-on-primary-container: #e0d2ff;
-      --shadow-card: 0 8px 30px rgba(32, 22, 58, 0.06), 0 1px 3px rgba(24, 21, 31, 0.04);
-    }
-    .dark {
-      --color-bg:               #100f14;
-      --color-surface-low:      #18161f;
-      --color-surface-mid:      #201d29;
-      --color-surface-high:     #282433;
-      --color-on-surface:       #efecf6;
-      --color-on-surface-var:   #b9b2c9;
-      --color-outline:          #867e98;
-      --color-outline-var:      rgba(255, 255, 255, 0.09);
-      --color-primary:          #c9b4ff;
-      --color-on-primary:       #1c103b;
-      --color-primary-container:#4f378a;
-      --color-on-primary-container: #e9ddff;
-      --shadow-card: 0 10px 32px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.04) inset;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background-color: var(--color-bg);
-      color: var(--color-on-surface);
-      font-family: "Hanken Grotesk", sans-serif;
-      font-size: 16px;
-      line-height: 1.7;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      -webkit-font-smoothing: antialiased;
-      transition: background-color 0.25s ease, color 0.25s ease;
-      position: relative;
-    }
-
-    /* Paper Texture Background Overlay */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      background-image: url("/static/paper_texture.png");
-      background-repeat: repeat;
-      background-size: 320px 320px;
-      pointer-events: none;
-      z-index: 9999;
-      opacity: 0.16;
-      mix-blend-mode: multiply;
-    }
-
-    .dark body::before,
-    html.dark body::before {
-      opacity: 0.10;
-      mix-blend-mode: overlay;
-    }
-
-    /* Header */
-    .app-header {
-      background-color: var(--color-bg);
-      border-bottom: 1px solid var(--color-outline-var);
-      height: 72px;
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-    .header-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      height: 100%;
-    }
-    .brand-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-family: "Newsreader", serif;
-      font-size: clamp(20px, 3.5vw, 26px);
-      font-weight: 600;
-      color: var(--color-primary);
-      text-decoration: none;
-      letter-spacing: -0.01em;
-      transition: opacity 0.15s ease;
-    }
-    .brand-link:hover { opacity: 0.8; }
-    .brand-logo-icon { height: 32px; width: auto; object-fit: contain; }
-
-    /* Toggle Slider */
-    .theme-toggle { display:flex; align-items:center; gap:8px; cursor:pointer; background:none; border:none; padding:4px; }
-    .toggle-icon { font-size:19px; color:var(--color-on-surface-var); }
-    .theme-toggle-track {
-      position:relative; width:44px; height:24px; border-radius:9999px;
-      background-color:var(--color-outline-var); transition:background-color 0.25s ease; cursor:pointer; flex-shrink:0;
-    }
-    .dark .theme-toggle-track { background-color: var(--color-primary-container); }
-    .theme-toggle-thumb {
-      position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:9999px;
-      background-color: var(--color-on-primary); transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), background-color 0.25s ease;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.18);
-    }
-    .dark .theme-toggle-thumb { transform:translateX(20px); background-color:var(--color-primary); }
-
-    /* Main content */
-    main { flex: 1; padding: 64px 24px; }
-    .content-wrapper { max-width: 760px; margin: 0 auto; }
-
-    /* Page title */
-    .page-eyebrow {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--color-primary);
-      margin-bottom: 12px;
-    }
-    .page-title {
-      font-family: "Newsreader", serif;
-      font-size: clamp(28px, 5vw, 42px);
-      font-weight: 500;
-      line-height: 1.15;
-      color: var(--color-on-surface);
-      margin-bottom: 8px;
-      letter-spacing: -0.02em;
-    }
-    .page-date {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 12px;
-      color: var(--color-outline);
-      margin-bottom: 48px;
-    }
-
-    /* Card */
-    .prose-card {
-      background-color: var(--color-surface-low);
-      border: 1px solid var(--color-outline-var);
-      border-radius: 12px;
-      box-shadow: var(--shadow-card);
-      padding: 40px 36px;
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-    @media (max-width: 600px) { .prose-card { padding: 24px 20px; } }
-
-    /* Section */
-    .prose-section { margin-bottom: 36px; }
-    .prose-section:last-child { margin-bottom: 0; }
-    .section-title {
-      font-family: "Newsreader", serif;
-      font-size: 20px;
-      font-weight: 500;
-      color: var(--color-on-surface);
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--color-surface-high);
-    }
-    .prose-section p { color: var(--color-on-surface-var); font-size: 15px; margin-bottom: 12px; }
-    .prose-section p:last-child { margin-bottom: 0; }
-    .prose-section ul { color: var(--color-on-surface-var); font-size: 15px; padding-left: 20px; }
-    .prose-section ul li { margin-bottom: 6px; }
-
-    /* Highlight box */
-    .highlight-box {
-      background-color: color-mix(in srgb, var(--color-primary-container) 10%, transparent);
-      border-left: 3px solid var(--color-primary);
-      border-radius: 0 8px 8px 0;
-      padding: 16px 20px;
-      margin: 20px 0;
-    }
-    .highlight-box p {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 13px !important;
-      color: var(--color-on-surface) !important;
-      font-weight: 500;
-      margin: 0 !important;
-    }
-
-    /* Footer */
-    .app-footer {
-      background-color: var(--color-surface-low);
-      border-top: 1px solid var(--color-outline-var);
-      padding: 28px 24px;
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-    .footer-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      text-align: center;
-    }
-    @media (min-width: 768px) {
-      .footer-inner { flex-direction: row; justify-content: space-between; text-align: left; }
-    }
-    .footer-copy { font-size: 13px; color: var(--color-on-surface-var); }
-    .footer-link {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.05em;
-      color: var(--color-on-surface-var);
-      text-decoration: none;
-      transition: color 0.15s ease;
-    }
-    .footer-link:hover { color: var(--color-primary); text-decoration: underline; text-underline-offset: 4px; }
-    .footer-links { display: flex; gap: 16px; align-items: center; }
-
-    /* Back button */
-    .back-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.05em;
-      color: var(--color-on-surface-var);
-      text-decoration: none;
-      margin-bottom: 32px;
-      transition: color 0.15s ease;
-    }
-    .back-btn:hover { color: var(--color-primary); }
-    .back-btn .material-symbols-outlined { font-size: 16px; }
-  </style>
+  <!-- Headings only; offline they fall back to the system rounded font -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@700;800&display=swap"/>
+  <link rel="stylesheet" href="/static/app.css"/>
+  <script src="/static/theme.js"></script>
 </head>
 <body>
 
-  <!-- Header -->
   <header class="app-header">
     <div class="header-inner">
-      <a href="/" class="brand-link">
-        <img src="/static/logo_icon.png" alt="Download Anything Logo" class="brand-logo-icon"/>
-        <span>Download Anything</span>
-      </a>
-      <button class="theme-toggle" title="Toggle dark / light mode" aria-label="Toggle dark / light mode" onclick="toggleTheme()">
-        <span class="material-symbols-outlined toggle-icon">light_mode</span>
-        <div class="theme-toggle-track" role="switch" id="toggle-track">
-          <div class="theme-toggle-thumb"></div>
-        </div>
-        <span class="material-symbols-outlined toggle-icon">dark_mode</span>
-      </button>
+      <a href="/" class="brand">Download Anything</a>
+      <div class="header-actions">
+        <a class="bar-btn" href="/" style="text-decoration:none">Back to the app</a>
+        <button class="bar-btn" onclick="toggleTheme()" title="Toggle dark or light mode" aria-label="Toggle dark or light mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- Main -->
-  <main>
-    <div class="content-wrapper">
-      <a href="/" class="back-btn">
-        <span class="material-symbols-outlined">arrow_back</span>
-        Back to home
-      </a>
+  <main class="prose">
+    <h1>Privacy Policy &amp; Terms</h1>
+    <p class="muted">Last updated: August 2026</p>
+    <p class="lead">Download Anything runs 100% locally on your computer. We operate no remote servers and collect no personal data. All downloads occur directly between your device and the media source under your sole responsibility.</p>
 
-      <p class="page-eyebrow">Legal &amp; Local Usage</p>
-      <h1 class="page-title">Privacy Policy &amp; Terms</h1>
-      <p class="page-date">Last updated: August 2026</p>
+    <h2>Standalone Desktop Software</h2>
+    <p>Download Anything ("the Application", "the Software") is designed and distributed strictly as a <strong>local desktop application</strong>. We (the developers) do not host, serve, or operate any central servers, remote proxies, or media streaming services.</p>
+    <p>The Application runs entirely on your own local environment. Any media requests, link processing, and downloads are executed directly from your local hardware and internet connection.</p>
 
-      <div class="prose-card">
+    <h2>Zero Data Collection</h2>
+    <p>Because there are no central servers operated by us, we collect <strong>zero user data</strong>. Specifically:</p>
+    <ul>
+      <li>We do not collect, store, or track your IP address, download history, or entered URLs.</li>
+      <li>We do not require accounts, sign-ups, or user credentials.</li>
+      <li>We do not use telemetry scripts, analytics trackers, or advertising pixels.</li>
+      <li>No cookies are used beyond a local browser preference setting (e.g. dark/light theme).</li>
+    </ul>
 
-        <div class="highlight-box">
-          <p>TL;DR — Download Anything runs 100% locally on your computer. We operate no remote servers and collect no personal data. All downloads occur directly between your device and the media source under your sole responsibility.</p>
-        </div>
+    <h2>Local Processing &amp; Storage</h2>
+    <p>When you input a URL to fetch metadata or download media, all processing is powered locally on your machine via <strong>yt-dlp</strong> and <strong>ffmpeg</strong>:</p>
+    <ul>
+      <li>Media files are downloaded to your local temporary staging folder during extraction and saved directly to <code>~/Downloads/DownloadAnything</code> (and <code>Edited/</code> for exported clips) so you can manage and re-edit them locally.</li>
+      <li>Temporary staging files are automatically cleaned up locally.</li>
+      <li>No files or metadata ever pass through or get stored on any remote server owned by us.</li>
+    </ul>
 
-        <div class="prose-section">
-          <h2 class="section-title">Standalone Desktop Software</h2>
-          <p>Download Anything ("the Application", "the Software") is designed and distributed strictly as a <strong>local desktop application</strong>. We (the developers) do not host, serve, or operate any central servers, remote proxies, or media streaming services.</p>
-          <p>The Application runs entirely on your own local environment. Any media requests, link processing, and downloads are executed directly from your local hardware and internet connection.</p>
-        </div>
+    <h2>Third-Party Network Connections</h2>
+    <p>When executing a download, the Application sends direct network requests from your computer to the target platform hosting the media (such as YouTube, Vimeo, or other media hosts). Those third-party platforms receive requests directly from your IP address and process them under their own respective Privacy Policies and Terms of Service.</p>
 
-        <div class="prose-section">
-          <h2 class="section-title">Zero Data Collection</h2>
-          <p>Because there are no central servers operated by us, we collect <strong>zero user data</strong>. Specifically:</p>
-          <ul>
-            <li>We do not collect, store, or track your IP address, download history, or entered URLs.</li>
-            <li>We do not require accounts, sign-ups, or user credentials.</li>
-            <li>We do not use telemetry scripts, analytics trackers, or advertising pixels.</li>
-            <li>No cookies are used beyond a local browser preference setting (e.g. dark/light theme).</li>
-          </ul>
-        </div>
+    <h2>User Responsibility &amp; Copyright Compliance</h2>
+    <p>Because Download Anything operates strictly as a local software client directed by the user:</p>
+    <ul>
+      <li><strong>Sole User Responsibility:</strong> You, the individual user, are entirely responsible for the content you choose to access, stream, download, or store using this Software.</li>
+      <li><strong>Legal &amp; Term Compliance:</strong> You must ensure that your usage complies with all applicable copyright laws, local regulations, and the Terms of Service of third-party platforms.</li>
+      <li><strong>Intended Usage:</strong> The Software is provided for personal archiving, fair use, public domain content, Creative Commons media, and content you have explicit rights to download.</li>
+      <li><strong>Disclaimer of Liability:</strong> The developers provide this Software "as-is" without warranty of any kind, and assume no liability for misuse or copyright infringement committed by users.</li>
+    </ul>
 
-        <div class="prose-section">
-          <h2 class="section-title">Local Processing &amp; Storage</h2>
-          <p>When you input a URL to fetch metadata or download media, all processing is powered locally on your machine via <strong>yt-dlp</strong> and <strong>ffmpeg</strong>:</p>
-          <ul>
-            <li>Media files are downloaded to your local temporary staging folder during extraction and saved directly to <code>~/Downloads/DownloadAnything</code> (and <code>Edited/</code> for exported clips) so you can manage and re-edit them locally.</li>
-            <li>Temporary staging files are automatically cleaned up locally.</li>
-            <li>No files or metadata ever pass through or get stored on any remote server owned by us.</li>
-          </ul>
-        </div>
-
-        <div class="prose-section">
-          <h2 class="section-title">Third-Party Network Connections</h2>
-          <p>When executing a download, the Application sends direct network requests from your computer to the target platform hosting the media (such as YouTube, Vimeo, or other media hosts). Those third-party platforms receive requests directly from your IP address and process them under their own respective Privacy Policies and Terms of Service.</p>
-        </div>
-
-        <div class="prose-section">
-          <h2 class="section-title">User Responsibility &amp; Copyright Compliance</h2>
-          <p>Because Download Anything operates strictly as a local software client directed by the user:</p>
-          <ul>
-            <li><strong>Sole User Responsibility:</strong> You, the individual user, are entirely responsible for the content you choose to access, stream, download, or store using this Software.</li>
-            <li><strong>Legal &amp; Term Compliance:</strong> You must ensure that your usage complies with all applicable copyright laws, local regulations, and the Terms of Service of third-party platforms.</li>
-            <li><strong>Intended Usage:</strong> The Software is provided for personal archiving, fair use, public domain content, Creative Commons media, and content you have explicit rights to download.</li>
-            <li><strong>Disclaimer of Liability:</strong> The developers provide this Software "as-is" without warranty of any kind, and assume no liability for misuse or copyright infringement committed by users.</li>
-          </ul>
-        </div>
-
-        <div class="prose-section">
-          <h2 class="section-title">Changes to This Policy</h2>
-          <p>Should the Software be updated, this document will reflect the local operational model. Because we collect no personal data, your privacy remains inherently protected by design on your own local device.</p>
-        </div>
-
-      </div>
-    </div>
+    <h2>Changes to This Policy</h2>
+    <p>Should the Software be updated, this document will reflect the local operational model. Because we collect no personal data, your privacy remains inherently protected by design on your own local device.</p>
   </main>
 
-  <!-- Footer -->
   <footer class="app-footer">
     <div class="footer-inner">
-      <a href="/" class="brand-link" style="font-size:20px;">Download Anything</a>
-      <p class="footer-copy">© 2026 Download Anything. Handcrafted for your archives.</p>
-      <nav class="footer-links">
-        <a class="footer-link" href="/privacy-policy">Privacy Policy</a>
-        <span style="color:var(--color-outline-var);">·</span>
-        <a class="footer-link" href="/about">About</a>
-      </nav>
+      <span>© 2026 Download Anything</span>
+      <nav><a href="/privacy-policy">Privacy Policy</a><a href="/about">About</a></nav>
     </div>
   </footer>
-
-  <script>
-    (function () {
-      const stored = localStorage.getItem("theme");
-      if (stored === "dark") document.documentElement.classList.add("dark");
-    })();
-    function toggleTheme() {
-      const isDark = document.documentElement.classList.toggle("dark");
-      localStorage.setItem("theme", isDark ? "dark" : "light");
-      document.getElementById("toggle-track").setAttribute("aria-checked", isDark ? "true" : "false");
-    }
-    document.addEventListener("DOMContentLoaded", function () {
-      const isDark = document.documentElement.classList.contains("dark");
-      document.getElementById("toggle-track").setAttribute("aria-checked", isDark ? "true" : "false");
-    });
-  </script>
 </body>
 </html>

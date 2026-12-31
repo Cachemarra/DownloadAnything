@@ -11,6 +11,7 @@ Endpoints:
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import mimetypes
 import os
@@ -691,12 +692,40 @@ async def stream_library_file(rel_path: str, download: bool = Query(False)):
     return FileResponse(path=str(file_path), media_type=media_type, headers=headers)
 
 
+def _thumb_path(file_path: pathlib.Path) -> pathlib.Path:
+    stat = file_path.stat()
+    key = hashlib.sha256(f"{file_path}|{stat.st_mtime_ns}|{stat.st_size}".encode()).hexdigest()
+    return DOWNLOAD_DIR / "thumbs" / f"{key}.png"
+
+
+@app.get("/api/library/thumb/{rel_path:path}")
+def library_thumb(rel_path: str):
+    """Return a cached preview image, generating it on first request (sync: runs in a worker thread)."""
+    file_path = _resolve_library_file(rel_path)
+    if file_path.suffix.lower() not in editor.MEDIA_EXTENSIONS:
+        raise HTTPException(status_code=404, detail="Vista previa no disponible.")
+    thumb = _thumb_path(file_path)
+    if not thumb.is_file():
+        thumb.parent.mkdir(parents=True, exist_ok=True)
+        # Written aside and renamed so a parallel request never serves half an image.
+        partial = thumb.with_name(f"{uuid.uuid4().hex}.png")
+        try:
+            editor.make_thumbnail(file_path, partial, ffmpeg_dir=FFMPEG_DIR)
+            partial.replace(thumb)
+        except Exception as exc:
+            partial.unlink(missing_ok=True)
+            raise HTTPException(status_code=404, detail="Vista previa no disponible.") from exc
+    return FileResponse(path=str(thumb), headers={"Cache-Control": "no-cache"})
+
+
 @app.delete("/api/library/{rel_path:path}")
 async def delete_library_file(rel_path: str):
     """Delete a file inside LIBRARY_DIR."""
     file_path = _resolve_library_file(rel_path)
+    thumb = _thumb_path(file_path)
     try:
         file_path.unlink()
+        thumb.unlink(missing_ok=True)
     except OSError as exc:
         raise HTTPException(status_code=500, detail=f"Could not delete file: {exc}") from exc
     return {"deleted": rel_path}

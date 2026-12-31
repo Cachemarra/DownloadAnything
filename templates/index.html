@@ -3,1278 +3,264 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Download Anything — Descargador &amp; Editor</title>
-  <meta name="description" content="Descarga videos y audio localmente, recorta múltiples clips, reduce resolución o FPS y extrae audio sin servidores externos."/>
-
+  <title>Download Anything: descarga y edita video</title>
+  <meta name="description" content="Descarga videos y audio en tu equipo, recorta clips, reduce resolución o FPS y extrae audio sin servidores externos."/>
   <link rel="icon" type="image/png" href="/static/logo_icon.png"/>
   <link rel="apple-touch-icon" href="/static/logo_icon.png"/>
-
-  <!-- Optional typography enhancement (falls back cleanly to macOS SF Pro / New York when offline) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-
-  <style>
-    /* =====================================================================
-       Studio Vellum Design Tokens (Hybrid macOS Studio + Refined Vellum)
-    ===================================================================== */
-    :root {
-      --bg: #f8f6fb;
-      --bg-elevated: #ffffff;
-      --bg-subtle: #f1edf7;
-      --bg-inset: #e9e3f2;
-      --header-bg: rgba(248, 246, 251, 0.82);
-
-      --text: #18151f;
-      --text-secondary: #534d62;
-      --text-muted: #7c758c;
-
-      --border: rgba(79, 55, 138, 0.13);
-      --border-strong: rgba(79, 55, 138, 0.24);
-
-      --accent: #5b3fa6;
-      --accent-hover: #4c3391;
-      --accent-soft: rgba(91, 63, 166, 0.10);
-      --accent-text: #ffffff;
-
-      --gold: #a47916;
-      --gold-soft: rgba(164, 121, 22, 0.12);
-
-      --success: #157f4b;
-      --success-soft: rgba(21, 127, 75, 0.11);
-      --danger: #c62828;
-      --danger-soft: rgba(198, 40, 40, 0.10);
-
-      --shadow-sm: 0 1px 2px rgba(24, 21, 31, 0.04);
-      --shadow-md: 0 8px 30px rgba(32, 22, 58, 0.06), 0 1px 3px rgba(24, 21, 31, 0.04);
-      --shadow-accent: 0 4px 14px rgba(91, 63, 166, 0.24);
-      --paper-opacity: 0.06;
-
-      --font-display: "Newsreader", "New York", Georgia, serif;
-      --font-sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
-      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
-
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
-    }
-
-    html.dark {
-      --bg: #100f14;
-      --bg-elevated: #18161f;
-      --bg-subtle: #201d29;
-      --bg-inset: #282433;
-      --header-bg: rgba(16, 15, 20, 0.82);
-
-      --text: #efecf6;
-      --text-secondary: #b9b2c9;
-      --text-muted: #867e98;
-
-      --border: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(201, 180, 255, 0.25);
-
-      --accent: #c9b4ff;
-      --accent-hover: #d8c8ff;
-      --accent-soft: rgba(201, 180, 255, 0.13);
-      --accent-text: #1c103b;
-
-      --gold: #e8c366;
-      --gold-soft: rgba(232, 195, 102, 0.14);
-
-      --success: #52d191;
-      --success-soft: rgba(82, 209, 145, 0.13);
-      --danger: #ff8a80;
-      --danger-soft: rgba(255, 138, 128, 0.13);
-
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-      --shadow-md: 0 10px 32px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
-      --shadow-accent: 0 4px 16px rgba(201, 180, 255, 0.20);
-      --paper-opacity: 0.04;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
-      font-size: 15px;
-      line-height: 1.55;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      -webkit-font-smoothing: antialiased;
-      transition: background-color 0.22s ease, color 0.22s ease;
-    }
-
-    /* Subtle paper grain overlay */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background-image: url("/static/paper_texture.png");
-      background-repeat: repeat;
-      background-size: 320px 320px;
-      opacity: var(--paper-opacity);
-      pointer-events: none;
-      z-index: 999;
-      mix-blend-mode: multiply;
-    }
-    html.dark body::before { mix-blend-mode: overlay; }
-
-    .hidden { display: none !important; }
-    .mono { font-family: var(--font-mono); }
-
-    /* =====================================================================
-       Translucent macOS-style Toolbar Header
-    ===================================================================== */
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      height: 64px;
-      background: var(--header-bg);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border-bottom: 1px solid var(--border);
-    }
-    .header-inner {
-      max-width: 1180px;
-      height: 100%;
-      margin: 0 auto;
-      padding: 0 20px;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 12px;
-    }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--text);
-      justify-self: start;
-    }
-    .brand img {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      object-fit: contain;
-    }
-    .brand-name {
-      font-family: var(--font-display);
-      font-size: 20px;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-      color: var(--text);
-    }
-    .version-pill {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid var(--border);
-    }
-
-    /* Segmented Tabs (macOS style) */
-    .segmented-nav {
-      display: inline-flex;
-      padding: 3px;
-      border-radius: 11px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      justify-self: center;
-    }
-    .seg-tab {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 16px;
-      border: none;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--text-secondary);
-      font-family: var(--font-sans);
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-    .seg-tab:hover { color: var(--text); }
-    .seg-tab.active {
-      background: var(--bg-elevated);
-      color: var(--accent);
-      box-shadow: var(--shadow-sm);
-    }
-    .seg-tab svg { width: 15px; height: 15px; }
-
-    .header-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      justify-self: end;
-    }
-    .icon-pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      height: 34px;
-      padding: 0 12px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--bg-elevated);
-      color: var(--text-secondary);
-      font-family: var(--font-sans);
-      font-size: 12.5px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: border-color 0.15s, color 0.15s, background-color 0.15s;
-    }
-    .icon-pill-btn:hover {
-      border-color: var(--border-strong);
-      color: var(--text);
-      background: var(--bg-subtle);
-    }
-    .icon-pill-btn svg { width: 15px; height: 15px; }
-
-    .theme-btn {
-      width: 34px;
-      padding: 0;
-      justify-content: center;
-    }
-
-    @media (max-width: 720px) {
-      .header-inner {
-        grid-template-columns: auto 1fr auto;
-      }
-      .brand-name, .version-pill, .btn-label-hide-sm { display: none; }
-      .seg-tab { padding: 6px 12px; font-size: 13px; }
-    }
-
-    /* =====================================================================
-       Main Container & Cards
-    ===================================================================== */
-    main {
-      flex: 1;
-      width: 100%;
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 28px 20px 48px;
-    }
-
-    .card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-md);
-    }
-
-    .section-title {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin: 0 0 12px;
-    }
-
-    /* =====================================================================
-       Inputs & Buttons
-    ===================================================================== */
-    .input-group {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-    @media (max-width: 600px) {
-      .input-group { flex-direction: column; align-items: stretch; }
-    }
-
-    .input-wrap {
-      position: relative;
-      flex: 1;
-      display: flex;
-      align-items: center;
-    }
-    .input-wrap svg.lead-icon {
-      position: absolute;
-      left: 16px;
-      width: 18px;
-      height: 18px;
-      color: var(--text-muted);
-      pointer-events: none;
-    }
-    .text-input, .select-input {
-      width: 100%;
-      height: 46px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: var(--bg-subtle);
-      color: var(--text);
-      font-family: var(--font-sans);
-      font-size: 14.5px;
-      padding: 0 14px;
-      outline: none;
-      transition: border-color 0.16s, box-shadow 0.16s, background-color 0.16s;
-    }
-    .text-input.with-icon { padding-left: 44px; }
-    .text-input:focus, .select-input:focus {
-      border-color: var(--accent);
-      background: var(--bg-elevated);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-    .text-input::placeholder { color: var(--text-muted); }
-
-    .btn-primary {
-      height: 46px;
-      padding: 0 22px;
-      border: none;
-      border-radius: 12px;
-      background: var(--accent);
-      color: var(--accent-text);
-      font-family: var(--font-sans);
-      font-size: 14px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      cursor: pointer;
-      white-space: nowrap;
-      box-shadow: var(--shadow-accent);
-      transition: transform 0.1s, opacity 0.15s, background-color 0.15s;
-    }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-primary:active { transform: scale(0.98); }
-    .btn-primary:disabled { opacity: 0.52; cursor: not-allowed; transform: none; }
-    .btn-primary svg { width: 17px; height: 17px; }
-
-    .btn-secondary {
-      height: 36px;
-      padding: 0 13px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--bg-subtle);
-      color: var(--text);
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: background-color 0.15s, border-color 0.15s;
-    }
-    .btn-secondary:hover { background: var(--bg-inset); border-color: var(--border-strong); }
-    .btn-secondary svg { width: 14px; height: 14px; }
-
-    .btn-danger-ghost {
-      height: 32px;
-      width: 32px;
-      padding: 0;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-    .btn-danger-ghost:hover {
-      background: var(--danger-soft);
-      color: var(--danger);
-    }
-
-    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    .spin { animation: spin 0.9s linear infinite; }
-
-    /* =====================================================================
-       Alerts & Progress
-    ===================================================================== */
-    .alert {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 13px 16px;
-      border-radius: var(--radius-md);
-      font-size: 13.5px;
-      margin-top: 16px;
-    }
-    .alert-error {
-      background: var(--danger-soft);
-      border: 1px solid rgba(198, 40, 40, 0.25);
-      color: var(--danger);
-    }
-    .alert-success {
-      background: var(--success-soft);
-      border: 1px solid rgba(21, 127, 75, 0.25);
-      color: var(--success);
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .progress-box {
-      margin-top: 18px;
-      padding: 14px 16px;
-      border-radius: var(--radius-md);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-    }
-    .progress-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-size: 13px;
-    }
-    .progress-track {
-      height: 8px;
-      border-radius: 999px;
-      background: var(--bg-inset);
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: var(--accent);
-      transition: width 0.25s ease;
-    }
-
-    /* =====================================================================
-       TAB 1: Downloader View
-    ===================================================================== */
-    .downloader-shell {
-      max-width: 860px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-    }
-    .hero-header {
-      text-align: center;
-      margin-bottom: 18px;
-    }
-    .hero-header h1 {
-      font-family: var(--font-display);
-      font-size: clamp(26px, 4vw, 34px);
-      font-weight: 500;
-      letter-spacing: -0.02em;
-      margin: 0 0 6px;
-    }
-    .hero-header p {
-      margin: 0;
-      color: var(--text-secondary);
-      font-size: 14.5px;
-    }
-    .hero-card { padding: 26px; }
-
-    .preview-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 22px;
-      margin-top: 22px;
-      padding-top: 22px;
-      border-top: 1px solid var(--border);
-    }
-    @media (max-width: 760px) {
-      .preview-grid { grid-template-columns: 1fr; }
-    }
-
-    .media-stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16/9;
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      background: #0d0c11;
-      border: 1px solid var(--border);
-    }
-    .media-stage img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .play-overlay-btn {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 54px;
-      height: 54px;
-      border-radius: 999px;
-      border: none;
-      background: rgba(255, 255, 255, 0.92);
-      color: #18151f;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      transition: transform 0.16s ease, background-color 0.16s ease;
-    }
-    .play-overlay-btn:hover { transform: translate(-50%, -50%) scale(1.08); background: var(--accent); color: var(--accent-text); }
-    .duration-badge {
-      position: absolute;
-      right: 10px;
-      bottom: 10px;
-      padding: 3px 9px;
-      border-radius: 7px;
-      background: rgba(12, 11, 16, 0.78);
-      color: #fff;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      font-weight: 500;
-    }
-
-    .video-title {
-      font-family: var(--font-display);
-      font-size: 20px;
-      font-weight: 500;
-      line-height: 1.28;
-      margin: 12px 0 4px;
-    }
-    .video-author {
-      font-size: 13px;
-      color: var(--text-secondary);
-      margin: 0;
-    }
-
-    .formats-list {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 9px;
-      align-content: start;
-    }
-    @media (max-width: 480px) { .formats-list { grid-template-columns: 1fr; } }
-
-    .format-btn {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 11px 13px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: var(--bg-subtle);
-      color: var(--text);
-      cursor: pointer;
-      text-align: left;
-      transition: border-color 0.15s, background-color 0.15s, transform 0.12s;
-    }
-    .format-btn:hover {
-      background: var(--bg-inset);
-      border-color: var(--accent);
-      transform: translateY(-1px);
-    }
-    .format-btn.audio-card {
-      grid-column: 1 / -1;
-      background: var(--gold-soft);
-      border-color: rgba(164, 121, 22, 0.25);
-    }
-    .format-tag {
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      font-weight: 600;
-      display: block;
-    }
-    .format-sub {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      display: block;
-    }
-
-    /* Library List */
-    .library-card { padding: 20px 24px; }
-    .library-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-    .library-path {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-    .library-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .lib-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: var(--bg-subtle);
-    }
-    .lib-meta {
-      min-width: 0;
-      flex: 1;
-    }
-    .lib-name {
-      font-size: 13.5px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin: 0;
-    }
-    .lib-sub {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-muted);
-      margin: 2px 0 0;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .folder-badge {
-      padding: 1px 6px;
-      border-radius: 5px;
-      font-size: 10px;
-      font-weight: 600;
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-    .folder-badge.edited {
-      background: var(--gold-soft);
-      color: var(--gold);
-    }
-    .lib-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    /* =====================================================================
-       TAB 2: Video Editor Studio
-    ===================================================================== */
-    .editor-shell {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-    .source-bar {
-      padding: 18px 20px;
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 16px;
-      align-items: end;
-    }
-    @media (max-width: 860px) {
-      .source-bar { grid-template-columns: 1fr; }
-    }
-    .field-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-    }
-
-    .editor-grid {
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 18px;
-      align-items: start;
-    }
-    @media (max-width: 960px) {
-      .editor-grid { grid-template-columns: 1fr; }
-    }
-
-    .editor-stage-card { padding: 20px; }
-    .editor-inspector-card { padding: 20px; display: flex; flex-direction: column; gap: 18px; }
-
-    .editor-video-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16/9;
-      background: #09080c;
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-    .editor-video-wrap video {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-    .editor-empty-stage {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      color: var(--text-muted);
-      background: var(--bg-subtle);
-    }
-
-    .spec-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
-    .spec-pill {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 3px 9px;
-      border-radius: 7px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-    }
-
-    /* Timeline & Trimmer */
-    .trimmer-panel {
-      margin-top: 18px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-    }
-    .timeline-track {
-      position: relative;
-      height: 30px;
-      border-radius: 9px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      overflow: hidden;
-      cursor: pointer;
-      margin-bottom: 12px;
-    }
-    .timeline-seg-block {
-      position: absolute;
-      top: 3px;
-      bottom: 3px;
-      border-radius: 5px;
-      background: var(--accent-soft);
-      border: 1.5px solid var(--accent);
-      pointer-events: none;
-    }
-    .timeline-draft-block {
-      position: absolute;
-      top: 5px;
-      bottom: 5px;
-      border-radius: 4px;
-      background: var(--gold-soft);
-      border: 1px dashed var(--gold);
-      pointer-events: none;
-    }
-    .timeline-playhead {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      background: var(--danger);
-      pointer-events: none;
-    }
-
-    .trim-controls {
-      display: grid;
-      grid-template-columns: auto 1fr 1fr auto 1fr auto;
-      gap: 8px;
-      align-items: center;
-    }
-    @media (max-width: 720px) {
-      .trim-controls { grid-template-columns: 1fr 1fr; }
-    }
-    .mini-input {
-      height: 36px;
-      border-radius: 9px;
-      border: 1.5px solid var(--border);
-      background: var(--bg-subtle);
-      color: var(--text);
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      padding: 0 10px;
-      width: 100%;
-      outline: none;
-    }
-    .mini-input:focus { border-color: var(--accent); }
-
-    .segments-list {
-      margin-top: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .segment-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 11px;
-      border-radius: 10px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      font-size: 13px;
-    }
-    .seg-idx {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    /* Inspector Controls */
-    .chip-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .chip-btn {
-      height: 32px;
-      padding: 0 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg-subtle);
-      color: var(--text-secondary);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-    .chip-btn:hover:not(:disabled) { border-color: var(--border-strong); color: var(--text); }
-    .chip-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-text);
-    }
-    .chip-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-
-    .mode-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      padding: 3px;
-      border-radius: 10px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-    }
-    .mode-btn {
-      height: 34px;
-      border: none;
-      border-radius: 7px;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .mode-btn.active {
-      background: var(--bg-elevated);
-      color: var(--accent);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .summary-box {
-      padding: 12px 14px;
-      border-radius: 11px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .summary-box strong { color: var(--text); }
-
-    .outputs-box {
-      padding: 18px 20px;
-      margin-top: 4px;
-    }
-
-    /* Footer */
-    .app-footer {
-      border-top: 1px solid var(--border);
-      padding: 18px 20px;
-      color: var(--text-muted);
-      font-size: 12.5px;
-    }
-    .footer-inner {
-      max-width: 1180px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .footer-links { display: flex; gap: 16px; }
-    .footer-links a {
-      color: var(--text-secondary);
-      text-decoration: none;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-    }
-    .footer-links a:hover { color: var(--accent); }
-  </style>
+  <!-- Headings only; offline they fall back to the system rounded font -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@700;800&display=swap"/>
+  <link rel="stylesheet" href="/static/app.css"/>
+  <script src="/static/theme.js"></script>
 </head>
 <body>
 
-  <!-- ===== Header ===== -->
   <header class="app-header">
     <div class="header-inner">
-      <a href="/" class="brand">
-        <img src="/static/logo_icon.png" alt="Download Anything"/>
-        <span class="brand-name">Download Anything</span>
-        <span class="version-pill">v2.0</span>
-      </a>
-
-      <nav class="segmented-nav" role="tablist" aria-label="Modo de aplicación">
-        <button id="tab-btn-downloader" class="seg-tab active" role="tab" aria-selected="true" onclick="switchTab('downloader')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>Descargar</span>
-        </button>
-        <button id="tab-btn-editor" class="seg-tab" role="tab" aria-selected="false" onclick="switchTab('editor')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
-          <span>Editor</span>
-        </button>
+      <a href="/" class="brand">Download Anything</a>
+      <nav class="tabs" role="tablist" aria-label="Secciones">
+        <button id="tab-btn-downloader" class="tab active" role="tab" aria-selected="true" aria-controls="view-downloader" onclick="switchTab('downloader')">Descargar</button>
+        <button id="tab-btn-editor" class="tab" role="tab" aria-selected="false" aria-controls="view-editor" onclick="switchTab('editor')">Editor</button>
       </nav>
-
       <div class="header-actions">
-        <button class="icon-pill-btn" onclick="revealInFinder(null, 'downloads')" title="Abrir carpeta de descargas en Finder">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-          <span class="btn-label-hide-sm">Descargas</span>
+        <button class="bar-btn" onclick="revealInFinder(null, 'downloads')" title="Abrir la carpeta de descargas" aria-label="Abrir la carpeta de descargas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span>Abrir carpeta</span>
         </button>
-        <button id="theme-toggle-btn" class="icon-pill-btn theme-btn" onclick="toggleTheme()" title="Cambiar tema claro / oscuro" aria-label="Cambiar tema">
-          <svg id="theme-icon-sun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-          <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <button class="bar-btn" onclick="toggleTheme()" title="Cambiar tema claro u oscuro" aria-label="Cambiar tema claro u oscuro">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
       </div>
     </div>
   </header>
 
-  <main>
-    <!-- ===================================================================
-         TAB 1: DOWNLOADER
-    =================================================================== -->
-    <section id="view-downloader" class="downloader-shell">
-      <div class="card hero-card">
-        <div class="hero-header">
-          <h1>Descarga video o audio al instante</h1>
-          <p>Pega un enlace de YouTube, Instagram, X, TikTok, Vimeo y más de 1000 sitios.</p>
-        </div>
+  <!-- Download -->
+  <main id="view-downloader" role="tabpanel" aria-labelledby="tab-btn-downloader">
+    <section class="field">
+      <div class="field-inner">
+        <div>
+          <h1>Pega un enlace y guarda el video</h1>
+          <p class="field-sub">Funciona con YouTube, Instagram, X, TikTok, Vimeo y más de 1000 sitios. Todo se procesa en tu equipo.</p>
 
-        <div class="input-group">
-          <div class="input-wrap">
-            <svg class="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-            <input id="url-input" class="text-input with-icon" type="text" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" spellcheck="false"/>
+          <div class="link-box">
+            <input id="url-input" type="text" inputmode="url" aria-label="Enlace del video" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" spellcheck="false"/>
+            <button id="fetch-btn" class="btn-main"><span id="fetch-text">Analizar</span></button>
           </div>
-          <button id="fetch-btn" class="btn-primary">
-            <svg id="fetch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <span id="fetch-text">Analizar</span>
-          </button>
-        </div>
 
-        <!-- Error Banner -->
-        <div id="dl-error-banner" class="alert alert-error hidden">
-          <span id="dl-error-text"></span>
-        </div>
-
-        <!-- Success Banner -->
-        <div id="dl-success-banner" class="alert alert-success hidden">
-          <span id="dl-success-text"></span>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="dl-open-editor-btn" class="btn-secondary">Abrir en Editor</button>
-            <button id="dl-reveal-btn" class="btn-secondary">Ver en Finder</button>
-            <a id="dl-browser-save-link" class="btn-secondary hidden" download style="text-decoration:none;">Guardar copia</a>
-          </div>
-        </div>
-
-        <!-- Progress -->
-        <div id="dl-progress-box" class="progress-box hidden">
-          <div class="progress-top">
-            <span id="dl-progress-status" class="mono">Preparando...</span>
-            <span id="dl-progress-pct" class="mono" style="font-weight:600;color:var(--accent);">0%</span>
-          </div>
-          <div class="progress-track">
-            <div id="dl-progress-fill" class="progress-fill"></div>
-          </div>
-        </div>
-
-        <!-- Preview & Formats -->
-        <div id="preview-section" class="preview-grid hidden">
-          <div>
-            <div class="media-stage">
-              <img id="preview-thumb" src="" alt="Miniatura del video"/>
-              <button id="preview-play-btn" class="play-overlay-btn" onclick="startPreviewPlayer()" title="Reproducir vista previa">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-              </button>
-              <span id="preview-duration" class="duration-badge">--:--</span>
-              <div id="player-frame-wrapper" class="hidden" style="position:absolute;inset:0;background:#000;"></div>
+          <div class="field-status">
+            <div id="dl-error-banner" class="notice notice-error hidden" role="alert"><span id="dl-error-text"></span></div>
+            <div id="dl-success-banner" class="notice hidden" role="status">
+              <span id="dl-success-text"></span>
+              <div class="notice-actions">
+                <button id="dl-open-editor-btn" class="btn">Abrir en el editor</button>
+                <button id="dl-reveal-btn" class="btn">Ver en carpeta</button>
+                <a id="dl-browser-save-link" class="btn hidden" download>Guardar copia</a>
+              </div>
             </div>
-            <h2 id="preview-title" class="video-title"></h2>
-            <p id="preview-author-info" class="video-author"></p>
-          </div>
-
-          <div>
-            <p class="section-title">Formatos disponibles</p>
-            <div id="download-options-grid" class="formats-list"></div>
+            <div id="dl-progress-box" class="hidden"><span id="dl-progress-status" role="status"></span></div>
           </div>
         </div>
-      </div>
 
-      <!-- Library on Disk -->
-      <div class="card library-card">
-        <div class="library-header">
-          <div>
-            <p class="section-title" style="margin-bottom:2px;">Biblioteca local</p>
-            <span id="library-dir-label" class="library-path">~/Downloads/DownloadAnything</span>
-          </div>
-          <button class="btn-secondary" onclick="refreshLibrary()">Actualizar</button>
+        <!-- Logo ribbon doubling as progress indicator -->
+        <div id="loop" class="loop">
+          <svg viewBox="0 0 612 291" aria-hidden="true">
+            <path class="track" d="M465 269 A123.5 123.5 0 0 0 465 22 C400 22 362 72 322 130 L268 205 C236 248 200 271 148 271 A125 125 0 0 1 135 22 C152 22 160 36 160 56 L160 188"/>
+            <path class="track head" d="M106 135 L160 188 L214 135"/>
+            <path class="fill under" pathLength="100" d="M465 269 A123.5 123.5 0 0 0 465 22 C400 22 362 72 322 130 L268 205 C236 248 200 271 148 271 A125 125 0 0 1 135 22 C152 22 160 36 160 56 L160 188"/>
+            <path class="fill head" d="M106 135 L160 188 L214 135"/>
+            <path class="halo" d="M262 88 C290 120 312 152 338 186 C346 198 354 208 362 217"/>
+            <path class="track" d="M192 32 C250 58 296 128 338 186 C380 244 418 269 467 269"/>
+            <path class="fill over" pathLength="100" d="M192 32 C250 58 296 128 338 186 C380 244 418 269 467 269 L475 269"/>
+          </svg>
+          <span id="dl-progress-pct" class="loop-pct num"></span>
         </div>
-        <div id="library-list" class="library-list"></div>
       </div>
     </section>
 
-    <!-- ===================================================================
-         TAB 2: VIDEO EDITOR
-    =================================================================== -->
-    <section id="view-editor" class="editor-shell hidden">
-      <!-- Source Bar -->
-      <div class="card source-bar">
+    <div class="wrap">
+      <section id="preview-section" class="result hidden">
         <div>
-          <label class="field-label" for="ed-url-input">Cargar desde un link de video</label>
-          <div style="display:flex;gap:8px;">
-            <input id="ed-url-input" class="text-input" style="height:40px;" type="text" placeholder="Pega un enlace de video para descargarlo y editarlo..." autocomplete="off"/>
-            <button id="ed-import-btn" class="btn-primary" style="height:40px;padding:0 16px;" onclick="importUrlToEditor()">Importar</button>
+          <div class="stage">
+            <img id="preview-thumb" alt="Miniatura del video"/>
+            <button id="preview-play-btn" class="play" onclick="startPreviewPlayer()" title="Reproducir vista previa" aria-label="Reproducir vista previa">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3l14 9-14 9z"/></svg>
+            </button>
+            <span id="preview-duration" class="duration num"></span>
+            <div id="player-frame-wrapper" class="player hidden"></div>
+          </div>
+          <h2 id="preview-title"></h2>
+          <p id="preview-author-info" class="muted"></p>
+        </div>
+        <div>
+          <h3>Elige un formato para descargar</h3>
+          <div id="download-options-grid" class="formats"></div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2>Tu biblioteca</h2>
+          <button class="btn" onclick="refreshLibrary()">Actualizar</button>
+          <p id="library-dir-label" class="path">~/Downloads/DownloadAnything</p>
+        </div>
+        <div id="library-list" class="files"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Editor -->
+  <main id="view-editor" class="wrap editor hidden" role="tabpanel" aria-labelledby="tab-btn-editor">
+    <div class="sources">
+      <div>
+        <label class="label" for="ed-library-select">Abrir un video de tu biblioteca</label>
+        <div class="row">
+          <select id="ed-library-select" class="input" onchange="onEditorLibrarySelect()">
+            <option value="">Selecciona un video de tu biblioteca...</option>
+          </select>
+          <button class="btn" onclick="refreshLibrary()">Actualizar</button>
+        </div>
+      </div>
+      <div>
+        <label class="label" for="ed-url-input">O importarlo desde un enlace</label>
+        <div class="row">
+          <input id="ed-url-input" class="input" type="text" inputmode="url" placeholder="https://..." autocomplete="off" spellcheck="false"/>
+          <button id="ed-import-btn" class="btn" onclick="importUrlToEditor()">Importar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="ed-error-banner" class="notice notice-error hidden" role="alert"><span id="ed-error-text"></span></div>
+    <div id="ed-import-progress-box" class="bar hidden">
+          <div class="bar-top"><span id="ed-import-status" role="status">Descargando video para el editor...</span><strong id="ed-import-pct" class="num">0%</strong></div>
+          <div class="bar-track"><div id="ed-import-fill" class="bar-fill"></div></div>
+        </div>
+
+    <div class="workspace">
+      <div>
+        <div class="stage">
+          <video id="editor-video" controls preload="metadata" class="hidden"></video>
+          <div id="editor-empty-stage" class="stage-empty">
+            <strong>Elige un video para empezar</strong>
+            <span>Ábrelo desde tu biblioteca o impórtalo con un enlace. El original no se modifica.</span>
+          </div>
+        </div>
+        <div class="specs num">
+          <div id="ed-meta-pills"></div>
+          <span id="ed-playhead-label">0:00.0 / 0:00.0</span>
+        </div>
+      </div>
+
+      <aside class="inspector" aria-label="Opciones de exportación">
+        <div class="choices">
+          <button id="mode-video-btn" class="choice active" aria-pressed="true" onclick="setEditorMode(false)">Video (MP4)</button>
+          <button id="mode-audio-btn" class="choice" aria-pressed="false" onclick="setEditorMode(true)">Solo audio</button>
+        </div>
+
+        <div id="ed-audio-options" class="hidden">
+          <div class="label-row"><span>Formato de audio</span></div>
+          <div class="choices">
+                <button class="choice active" aria-pressed="true" data-audiofmt="mp3" onclick="setAudioFormat('mp3')">MP3</button>
+                <button class="choice" aria-pressed="false" data-audiofmt="m4a" onclick="setAudioFormat('m4a')">M4A</button>
+                <button class="choice" aria-pressed="false" data-audiofmt="wav" onclick="setAudioFormat('wav')">WAV</button>
+          </div>
+        </div>
+
+        <div id="ed-video-options">
+          <div>
+            <div class="label-row"><span>Resolución</span></div>
+            <div class="choices num" id="ed-res-chips">
+                <button class="choice active" aria-pressed="true" data-res="" onclick="setResolution(null)">Original</button>
+                <button class="choice" aria-pressed="false" data-res="1080" onclick="setResolution(1080)">1080p</button>
+                <button class="choice" aria-pressed="false" data-res="720" onclick="setResolution(720)">720p</button>
+                <button class="choice" aria-pressed="false" data-res="480" onclick="setResolution(480)">480p</button>
+                <button class="choice" aria-pressed="false" data-res="360" onclick="setResolution(360)">360p</button>
+                <button class="choice" aria-pressed="false" data-res="240" onclick="setResolution(240)">240p</button>
+            </div>
+          </div>
+          <div>
+            <div class="label-row">
+              <span>Cuadros por segundo</span>
+              <label>Otro <input id="ed-fps-custom" class="input" type="number" min="1" max="60" step="1" placeholder="12" oninput="onCustomFpsInput()"/></label>
+            </div>
+            <div class="choices num" id="ed-fps-chips">
+                <button class="choice active" aria-pressed="true" data-fps="" onclick="setFps(null)">Original</button>
+                <button class="choice" aria-pressed="false" data-fps="30" onclick="setFps(30)">30</button>
+                <button class="choice" aria-pressed="false" data-fps="24" onclick="setFps(24)">24</button>
+                <button class="choice" aria-pressed="false" data-fps="15" onclick="setFps(15)">15</button>
+                <button class="choice" aria-pressed="false" data-fps="10" onclick="setFps(10)">10</button>
+                <button class="choice" aria-pressed="false" data-fps="5" onclick="setFps(5)">5</button>
+            </div>
           </div>
         </div>
 
         <div>
-          <label class="field-label" for="ed-library-select">O usar un video descargado</label>
-          <div style="display:flex;gap:8px;">
-            <select id="ed-library-select" class="select-input" style="height:40px;" onchange="onEditorLibrarySelect()">
-              <option value="">Selecciona un video de tu biblioteca...</option>
-            </select>
-            <button class="btn-secondary" style="height:40px;" onclick="refreshLibrary()" title="Actualizar lista">↻</button>
+          <div class="label-row">
+            <span>Velocidad</span>
+            <label>De 0.25 a 8 <input id="ed-speed-custom" class="input" type="number" min="0.25" max="8" step="0.25" value="1" oninput="onCustomSpeedInput()"/></label>
+          </div>
+          <div class="choices num" id="ed-speed-chips">
+                <button class="choice" aria-pressed="false" data-speed="0.5" onclick="setSpeed(0.5)">0.5x</button>
+                <button class="choice active" aria-pressed="true" data-speed="1" onclick="setSpeed(1)">1x</button>
+                <button class="choice" aria-pressed="false" data-speed="1.5" onclick="setSpeed(1.5)">1.5x</button>
+                <button class="choice" aria-pressed="false" data-speed="2" onclick="setSpeed(2)">2x</button>
+                <button class="choice" aria-pressed="false" data-speed="3" onclick="setSpeed(3)">3x</button>
+                <button class="choice" aria-pressed="false" data-speed="4" onclick="setSpeed(4)">4x</button>
           </div>
         </div>
+
+        <div class="export">
+          <div id="ed-summary-box" class="summary num"><span>Carga un video para ver aquí el resultado de la exportación.</span></div>
+          <button id="ed-export-btn" class="btn-main" onclick="runEditorExport()" disabled><span id="ed-export-btn-text">Exportar video</span></button>
+          <div id="ed-job-progress-box" class="bar hidden">
+          <div class="bar-top"><span id="ed-job-status" role="status">Procesando...</span><strong id="ed-job-pct" class="num">0%</strong></div>
+          <div class="bar-track"><div id="ed-job-fill" class="bar-fill"></div></div>
+        </div>
+        </div>
+      </aside>
+    </div>
+
+    <section>
+      <div class="section-head">
+        <h2>Cortes</h2>
+        <p>Cada corte se exporta como un archivo. Sin cortes, se exporta el video completo.</p>
       </div>
-
-      <!-- Import / Editor Alerts & Progress -->
-      <div id="ed-error-banner" class="alert alert-error hidden" style="margin-top:0;">
-        <span id="ed-error-text"></span>
+      <div id="ed-ruler" class="ruler num" aria-hidden="true"></div>
+      <div id="ed-timeline" class="timeline" title="Haz clic para mover el cabezal">
+        <div id="ed-timeline-segments"></div>
+        <div id="ed-timeline-draft" class="timeline-draft hidden"></div>
+        <div id="ed-timeline-playhead" class="timeline-playhead"></div>
       </div>
-
-      <div id="ed-import-progress-box" class="progress-box hidden" style="margin-top:0;">
-        <div class="progress-top">
-          <span id="ed-import-status" class="mono">Descargando video para el editor...</span>
-          <span id="ed-import-pct" class="mono" style="font-weight:600;color:var(--accent);">0%</span>
-        </div>
-        <div class="progress-track">
-          <div id="ed-import-fill" class="progress-fill"></div>
-        </div>
+      <div class="cut-form">
+        <button class="btn" onclick="markSegmentTime('start')" title="Usar la posición actual del video">Marcar inicio</button>
+        <input id="seg-start-input" class="input num" type="number" step="0.1" min="0" value="0" aria-label="Inicio en segundos" oninput="updateTimelineVisuals()"/>
+        <input id="seg-end-input" class="input num" type="number" step="0.1" min="0" value="0" aria-label="Fin en segundos" oninput="updateTimelineVisuals()"/>
+        <button class="btn" onclick="markSegmentTime('end')" title="Usar la posición actual del video">Marcar fin</button>
+        <input id="seg-label-input" class="input wide" type="text" aria-label="Nombre del corte" placeholder="Nombre del corte (opcional)"/>
+        <button class="btn-main wide" onclick="addSegment()">Añadir corte</button>
       </div>
+      <div id="ed-segments-list"></div>
+    </section>
 
-      <!-- Workspace -->
-      <div class="editor-grid">
-        <!-- Left: Player & Multi-Segment Trimmer -->
-        <div class="card editor-stage-card">
-          <div class="editor-video-wrap">
-            <video id="editor-video" controls preload="metadata" class="hidden"></video>
-            <div id="editor-empty-stage" class="editor-empty-stage">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="margin-bottom:10px;opacity:0.6;"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg>
-              <strong style="color:var(--text);font-size:15px;">Ningún video cargado</strong>
-              <span style="font-size:13px;max-width:340px;margin-top:4px;">Importa un link arriba o elige uno de tus videos descargados para comenzar a editar.</span>
-            </div>
-          </div>
-
-          <div class="spec-pills">
-            <div id="ed-meta-pills" class="pill-group">
-              <span class="spec-pill">Sin archivo</span>
-            </div>
-            <span id="ed-playhead-label" class="spec-pill mono">0:00.0 / 0:00.0</span>
-          </div>
-
-          <!-- Multi-segment Trimmer -->
-          <div class="trimmer-panel">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
-              <p class="section-title" style="margin:0;">Cortes (archivos separados)</p>
-              <span style="font-size:12px;color:var(--text-muted);">Sin cortes = procesa todo el video</span>
-            </div>
-
-            <div id="ed-timeline" class="timeline-track" title="Haz clic para mover el cabezal">
-              <div id="ed-timeline-draft" class="timeline-draft-block hidden"></div>
-              <div id="ed-timeline-segments"></div>
-              <div id="ed-timeline-playhead" class="timeline-playhead" style="left:0%;"></div>
-            </div>
-
-            <div class="trim-controls">
-              <button class="btn-secondary" onclick="markSegmentTime('start')" title="Usar posición actual del video">Marcar inicio</button>
-              <input id="seg-start-input" class="mini-input" type="number" step="0.1" min="0" value="0" placeholder="Inicio (s)" oninput="updateTimelineVisuals()"/>
-              <input id="seg-end-input" class="mini-input" type="number" step="0.1" min="0" value="0" placeholder="Fin (s)" oninput="updateTimelineVisuals()"/>
-              <button class="btn-secondary" onclick="markSegmentTime('end')" title="Usar posición actual del video">Marcar fin</button>
-              <input id="seg-label-input" class="mini-input" type="text" placeholder="Nombre (opcional)"/>
-              <button class="btn-primary" style="height:36px;padding:0 14px;font-size:13px;" onclick="addSegment()">+ Añadir corte</button>
-            </div>
-
-            <div id="ed-segments-list" class="segments-list"></div>
-          </div>
-        </div>
-
-        <!-- Right: Export Inspector -->
-        <div class="card editor-inspector-card">
-          <div>
-            <p class="section-title">Modo de salida</p>
-            <div class="mode-switch">
-              <button id="mode-video-btn" class="mode-btn active" onclick="setEditorMode(false)">Video (MP4)</button>
-              <button id="mode-audio-btn" class="mode-btn" onclick="setEditorMode(true)">Solo Audio</button>
-            </div>
-          </div>
-
-          <!-- Audio format (only audio_only) -->
-          <div id="ed-audio-options" class="hidden">
-            <p class="section-title">Formato de audio</p>
-            <div class="chip-row">
-              <button class="chip-btn active" data-audiofmt="mp3" onclick="setAudioFormat('mp3')">MP3 · 320k</button>
-              <button class="chip-btn" data-audiofmt="m4a" onclick="setAudioFormat('m4a')">M4A · AAC</button>
-              <button class="chip-btn" data-audiofmt="wav" onclick="setAudioFormat('wav')">WAV · PCM</button>
-            </div>
-          </div>
-
-          <!-- Video Resolution & FPS -->
-          <div id="ed-video-options" style="display:flex;flex-direction:column;gap:16px;">
-            <div>
-              <p class="section-title">Resolución</p>
-              <div class="chip-row" id="ed-res-chips">
-                <button class="chip-btn active" data-res="" onclick="setResolution(null)">Original</button>
-                <button class="chip-btn" data-res="1080" onclick="setResolution(1080)">1080p</button>
-                <button class="chip-btn" data-res="720" onclick="setResolution(720)">720p</button>
-                <button class="chip-btn" data-res="480" onclick="setResolution(480)">480p</button>
-                <button class="chip-btn" data-res="360" onclick="setResolution(360)">360p</button>
-                <button class="chip-btn" data-res="240" onclick="setResolution(240)">240p</button>
-              </div>
-            </div>
-
-            <div>
-              <p class="section-title">FPS (reducir cuadros)</p>
-              <div class="chip-row" id="ed-fps-chips" style="margin-bottom:8px;">
-                <button class="chip-btn active" data-fps="" onclick="setFps(null)">Original</button>
-                <button class="chip-btn" data-fps="30" onclick="setFps(30)">30</button>
-                <button class="chip-btn" data-fps="24" onclick="setFps(24)">24</button>
-                <button class="chip-btn" data-fps="15" onclick="setFps(15)">15</button>
-                <button class="chip-btn" data-fps="10" onclick="setFps(10)">10</button>
-                <button class="chip-btn" data-fps="5" onclick="setFps(5)">5</button>
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;">
-                <span style="font-size:12px;color:var(--text-muted);">Personalizado:</span>
-                <input id="ed-fps-custom" class="mini-input" style="width:90px;height:30px;" type="number" min="1" max="60" step="1" placeholder="ej. 12" oninput="onCustomFpsInput()"/>
-                <span class="mono" style="font-size:11px;color:var(--text-muted);">fps</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Speed / Duration -->
-          <div>
-            <p class="section-title">Velocidad / Duración (Timelapse)</p>
-            <div class="chip-row" id="ed-speed-chips" style="margin-bottom:8px;">
-              <button class="chip-btn" data-speed="0.5" onclick="setSpeed(0.5)">0.5x</button>
-              <button class="chip-btn active" data-speed="1" onclick="setSpeed(1)">1x</button>
-              <button class="chip-btn" data-speed="1.5" onclick="setSpeed(1.5)">1.5x</button>
-              <button class="chip-btn" data-speed="2" onclick="setSpeed(2)">2x</button>
-              <button class="chip-btn" data-speed="3" onclick="setSpeed(3)">3x</button>
-              <button class="chip-btn" data-speed="4" onclick="setSpeed(4)">4x</button>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span style="font-size:12px;color:var(--text-muted);">Factor (0.25–8):</span>
-              <input id="ed-speed-custom" class="mini-input" style="width:90px;height:30px;" type="number" min="0.25" max="8" step="0.25" value="1" oninput="onCustomSpeedInput()"/>
-              <span class="mono" style="font-size:11px;color:var(--text-muted);">x</span>
-            </div>
-          </div>
-
-          <div id="ed-summary-box" class="summary-box">
-            <span><strong>Resumen:</strong> Carga un video para configurar la exportación.</span>
-          </div>
-
-          <button id="ed-export-btn" class="btn-primary" style="width:100%;" onclick="runEditorExport()" disabled>
-            <span id="ed-export-btn-text">Exportar video</span>
-          </button>
-
-          <div id="ed-job-progress-box" class="progress-box hidden" style="margin-top:0;">
-            <div class="progress-top">
-              <span id="ed-job-status" class="mono">Procesando...</span>
-              <span id="ed-job-pct" class="mono" style="font-weight:600;color:var(--accent);">0%</span>
-            </div>
-            <div class="progress-track">
-              <div id="ed-job-fill" class="progress-fill"></div>
-            </div>
-          </div>
-        </div>
+    <section id="ed-outputs-card" class="hidden">
+      <div class="section-head">
+        <h2>Archivos exportados</h2>
+        <button class="btn" onclick="revealInFinder(null, 'edited')">Abrir carpeta</button>
       </div>
-
-      <!-- Export Results -->
-      <div id="ed-outputs-card" class="card outputs-box hidden">
-        <div class="library-header">
-          <p class="section-title" style="margin:0;">Archivos exportados (~/Downloads/DownloadAnything/Edited)</p>
-          <button class="btn-secondary" onclick="revealInFinder(null, 'edited')">Abrir carpeta Edited</button>
-        </div>
-        <div id="ed-outputs-list" class="library-list"></div>
-      </div>
+      <div id="ed-outputs-list" class="files"></div>
     </section>
   </main>
 
   <footer class="app-footer">
     <div class="footer-inner">
-      <span>Download Anything v2.0 · Procesamiento 100% local en tu Mac.</span>
-      <div class="footer-links">
-        <a href="/privacy-policy">Privacy Policy</a>
-        <a href="/about">About</a>
-      </div>
+      <span>Download Anything 2.0. Todo se procesa en tu equipo.</span>
+      <nav><a href="/privacy-policy">Privacidad</a><a href="/about">Acerca de</a></nav>
     </div>
   </footer>
 
   <script>
     /* =====================================================================
-       Theme & Navigation
+       Navigation
     ===================================================================== */
-    (function initTheme() {
-      if (localStorage.getItem("theme") === "dark") {
-        document.documentElement.classList.add("dark");
-      }
-    })();
-
-    function syncThemeIcons() {
-      const isDark = document.documentElement.classList.contains("dark");
-      document.getElementById("theme-icon-sun").classList.toggle("hidden", !isDark);
-      document.getElementById("theme-icon-moon").classList.toggle("hidden", isDark);
-    }
-
-    function toggleTheme() {
-      const isDark = document.documentElement.classList.toggle("dark");
-      localStorage.setItem("theme", isDark ? "dark" : "light");
-      syncThemeIcons();
-    }
-
     function switchTab(tab) {
       const isDl = tab === "downloader";
       document.getElementById("view-downloader").classList.toggle("hidden", !isDl);
@@ -1283,6 +269,11 @@
       document.getElementById("tab-btn-editor").classList.toggle("active", !isDl);
       document.getElementById("tab-btn-downloader").setAttribute("aria-selected", String(isDl));
       document.getElementById("tab-btn-editor").setAttribute("aria-selected", String(!isDl));
+    }
+
+    function setActive(btn, on) {
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", String(on));
     }
 
     function escHtml(str) {
@@ -1351,32 +342,49 @@
     function renderLibraryList() {
       const container = document.getElementById("library-list");
       if (!libraryItems.length) {
-        container.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-muted);font-size:13.5px;">Aún no hay archivos en tu biblioteca. Descarga un video arriba para empezar.</div>`;
+        container.innerHTML = `<p class="empty">Aquí aparecerán tus descargas. Pega un enlace arriba para guardar la primera.</p>`;
         return;
       }
-      container.innerHTML = libraryItems.map(item => {
-        const badge = item.folder === "edited"
-          ? `<span class="folder-badge edited">Editado</span>`
-          : `<span class="folder-badge">Descarga</span>`;
-        const editBtn = item.is_video
-          ? `<button class="btn-secondary" onclick="openInEditor(${JSON.stringify(item.rel_path).replace(/"/g, '&quot;')})">Editar</button>`
-          : "";
-        return `
-          <div class="lib-row">
-            <div class="lib-meta">
-              <p class="lib-name" title="${escHtml(item.filename)}">${escHtml(item.filename)}</p>
-              <p class="lib-sub">${badge}<span>${escHtml(item.ext.toUpperCase())}</span><span>·</span><span>${formatBytes(item.size_bytes)}</span></p>
+      container.innerHTML = libraryItems.map(item => fileTile(
+        item,
+        `${item.folder === "edited" ? `<span class="tag-edited">Editado</span>` : ""}<span>${escHtml(item.ext.toUpperCase())}</span><span>${formatBytes(item.size_bytes)}</span>`,
+        true
+      )).join("");
+    }
+
+    // inLibrary adds "edit" and "delete"; export results only offer "show in folder".
+    function fileTile(item, metaHtml, inLibrary) {
+      const name = escHtml(item.filename);
+      const arg = escHtml(JSON.stringify(item.rel_path));
+      const ext = item.filename.split(".").pop().toUpperCase();
+      const isAudio = ["MP3", "M4A", "WAV"].includes(ext);
+      const src = `/api/library/thumb/${item.rel_path.split("/").map(encodeURIComponent).join("/")}`;
+      const img = `<img src="${escHtml(src)}" alt="" loading="lazy" decoding="sync" data-ext="${escHtml(ext)}" onerror="this.replaceWith(this.dataset.ext)"/>`;
+      const thumb = inLibrary && !isAudio
+        ? `<button class="thumb" onclick="openInEditor(${arg})" aria-label="Editar ${name}">${img}<span class="thumb-edit">Editar</span></button>`
+        : `<div class="thumb${isAudio ? " audio" : ""}">${img}</div>`;
+      return `
+        <div class="file">
+          ${thumb}
+          <div class="file-foot">
+            <div>
+              <p class="file-name" title="${name}">${name.replace(/_/g, "_<wbr>")}</p>
+              <p class="file-sub num">${metaHtml}</p>
             </div>
-            <div class="lib-actions">
-              ${editBtn}
-              <button class="btn-secondary" onclick="revealInFinder(${JSON.stringify(item.rel_path).replace(/"/g, '&quot;')})">Finder</button>
-              <button class="btn-danger-ghost" title="Eliminar archivo" onclick="deleteLibraryItem(${JSON.stringify(item.rel_path).replace(/"/g, '&quot;')})">✕</button>
+            <div class="file-actions">
+              <button class="icon-btn" title="Ver en carpeta" aria-label="Ver ${name} en carpeta" onclick="revealInFinder(${arg})">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              </button>
+              ${inLibrary ? `<button class="icon-btn danger" title="Eliminar" aria-label="Eliminar ${name}" onclick="deleteLibraryItem(${arg})">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6M10 11v6M14 11v6"/></svg>
+              </button>` : ""}
             </div>
-          </div>`;
-      }).join("");
+          </div>
+        </div>`;
     }
 
     async function deleteLibraryItem(relPath) {
+      if (!confirm(`¿Eliminar "${relPath.split("/").pop()}" del disco? No se puede deshacer.`)) return;
       try {
         const encoded = relPath.split("/").map(encodeURIComponent).join("/");
         await fetch(`/api/library/${encoded}`, { method: "DELETE" });
@@ -1411,7 +419,16 @@
     const urlInput = document.getElementById("url-input");
     const fetchBtn = document.getElementById("fetch-btn");
 
+    // pct: 0-100, "busy" while the total is unknown, or null at rest (full ribbon, no number)
+    function setLoop(pct) {
+      const loop = document.getElementById("loop");
+      loop.classList.toggle("busy", pct === "busy");
+      loop.style.setProperty("--p", typeof pct === "number" ? pct : 100);
+      document.getElementById("dl-progress-pct").textContent = typeof pct === "number" ? `${Math.round(pct)}%` : "";
+    }
+
     function showDlError(msg) {
+      setLoop(null);
       document.getElementById("dl-error-text").textContent = msg;
       document.getElementById("dl-error-banner").classList.remove("hidden");
     }
@@ -1431,9 +448,9 @@
     function startPreviewPlayer() {
       const wrapper = document.getElementById("player-frame-wrapper");
       if (currentEmbedUrl) {
-        wrapper.innerHTML = `<iframe src="${escHtml(currentEmbedUrl)}" style="width:100%;height:100%;border:none;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        wrapper.innerHTML = `<iframe src="${escHtml(currentEmbedUrl)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
       } else if (currentPreviewUrl) {
-        wrapper.innerHTML = `<video src="${escHtml(currentPreviewUrl)}" controls autoplay style="width:100%;height:100%;object-fit:contain;"></video>`;
+        wrapper.innerHTML = `<video src="${escHtml(currentPreviewUrl)}" controls autoplay></video>`;
       } else {
         showDlError("Vista previa no disponible para este enlace.");
         return;
@@ -1448,16 +465,14 @@
       grid.innerHTML = "";
       formats.forEach(fmt => {
         const isMp3 = fmt.id === "mp3";
-        const sizeStr = fmt.filesize ? ` · ~${formatBytes(fmt.filesize)}` : "";
         const btn = document.createElement("button");
-        btn.className = `format-btn ${isMp3 ? "audio-card" : ""}`;
+        btn.className = "format";
         btn.onclick = () => triggerDownload(fmt.id);
         btn.innerHTML = `
-          <div>
-            <span class="format-tag">${escHtml(fmt.label)} · ${escHtml(fmt.id.toUpperCase())}</span>
-            <span class="format-sub">${escHtml(fmt.sublabel)}${sizeStr}</span>
-          </div>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);flex-shrink:0;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <strong>${isMp3 ? "Solo audio" : escHtml(fmt.id)}</strong>
+          <span class="muted">${isMp3 ? "MP3, 320 kbps" : escHtml(fmt.ext.toUpperCase())}</span>
+          <span class="muted num">${fmt.filesize ? `~${formatBytes(fmt.filesize)}` : ""}</span>
+          <svg viewBox="0 0 24 24" role="img" aria-label="Descargar" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M5 12l7 7 7-7"/></svg>
         `;
         grid.appendChild(btn);
       });
@@ -1473,8 +488,7 @@
       document.getElementById("fetch-text").textContent = "Analizando...";
       document.getElementById("dl-progress-box").classList.remove("hidden");
       document.getElementById("dl-progress-status").textContent = "Obteniendo información del video...";
-      document.getElementById("dl-progress-pct").textContent = "...";
-      document.getElementById("dl-progress-fill").style.width = "35%";
+      setLoop("busy");
 
       try {
         const res = await fetch("/api/info", {
@@ -1490,12 +504,14 @@
         currentEmbedUrl = data.embed_url || "";
         resetPreviewPlayer();
 
-        document.getElementById("preview-thumb").src = data.thumbnail || "";
+        const thumb = document.getElementById("preview-thumb");
+        if (data.thumbnail) thumb.src = data.thumbnail; else thumb.removeAttribute("src");
         document.getElementById("preview-title").textContent = data.title || "Video";
         document.getElementById("preview-author-info").textContent = data.author || "Desconocido";
         document.getElementById("preview-duration").textContent = formatDuration(data.duration);
         renderFormatsGrid(data.formats || []);
 
+        setLoop(null);
         document.getElementById("dl-progress-box").classList.add("hidden");
         document.getElementById("preview-section").classList.remove("hidden");
       } catch (err) {
@@ -1519,12 +535,10 @@
       const videoTitle = document.getElementById("preview-title").textContent || "download";
 
       const pBox = document.getElementById("dl-progress-box");
-      const pFill = document.getElementById("dl-progress-fill");
-      const pPct = document.getElementById("dl-progress-pct");
       const pStatus = document.getElementById("dl-progress-status");
       pBox.classList.remove("hidden");
-      pFill.style.width = "0%";
-      pPct.textContent = "0%";
+      setLoop(0);
+      document.getElementById("loop").scrollIntoView({ block: "nearest" });
       pStatus.textContent = "Preparando descarga...";
 
       const sseUrl = `/api/progress/${taskId}?url=${encodeURIComponent(currentVideoUrl)}&quality=${encodeURIComponent(quality)}&title=${encodeURIComponent(videoTitle)}`;
@@ -1541,12 +555,12 @@
         }
         if (typeof payload.progress === "number") {
           const pct = Math.min(100, Math.max(0, payload.progress));
-          pFill.style.width = `${pct}%`;
-          pPct.textContent = `${pct}%`;
+          setLoop(pct);
           if (pct > 0 && pct < 100) pStatus.textContent = "Descargando...";
         }
         if (payload.done) {
-          pStatus.textContent = "¡Descarga completada!";
+          setLoop(100);
+          pBox.classList.add("hidden");
           activeDlSource.close();
           activeDlSource = null;
           await refreshLibrary();
@@ -1577,7 +591,11 @@
       };
 
       activeDlSource.onerror = function () {
-        if (activeDlSource) { activeDlSource.close(); activeDlSource = null; }
+        if (!activeDlSource) return;
+        activeDlSource.close();
+        activeDlSource = null;
+        pBox.classList.add("hidden");
+        showDlError("Se interrumpió la descarga. Elige el formato para intentarlo de nuevo.");
       };
     }
 
@@ -1647,24 +665,27 @@
         if (data.fps) pills.push(`${data.fps} fps`);
         pills.push(formatDuration(data.duration));
         pills.push(formatBytes(data.size_bytes));
-        document.getElementById("ed-meta-pills").innerHTML = pills.map(p => `<span class="spec-pill">${escHtml(p)}</span>`).join("");
+        document.getElementById("ed-meta-pills").innerHTML = pills.map(p => `<span>${escHtml(p)}</span>`).join("");
 
-        document.querySelectorAll("#ed-res-chips .chip-btn").forEach(btn => {
+        document.querySelectorAll("#ed-res-chips .choice").forEach(btn => {
           const r = Number(btn.dataset.res);
           btn.disabled = r > 0 && data.height > 0 && r > data.height;
-          btn.classList.toggle("active", btn.dataset.res === "");
+          setActive(btn, btn.dataset.res === "");
         });
-        document.querySelectorAll("#ed-fps-chips .chip-btn").forEach(btn => {
-          btn.classList.toggle("active", btn.dataset.fps === "");
+        document.querySelectorAll("#ed-fps-chips .choice").forEach(btn => {
+          setActive(btn, btn.dataset.fps === "");
         });
         document.getElementById("ed-fps-custom").value = "";
-        document.querySelectorAll("#ed-speed-chips .chip-btn").forEach(btn => {
-          btn.classList.toggle("active", btn.dataset.speed === "1");
+        document.querySelectorAll("#ed-speed-chips .choice").forEach(btn => {
+          setActive(btn, btn.dataset.speed === "1");
         });
         document.getElementById("ed-speed-custom").value = "1";
 
         document.getElementById("ed-export-btn").disabled = false;
         document.getElementById("ed-outputs-card").classList.add("hidden");
+        document.getElementById("ed-ruler").innerHTML = data.duration
+          ? [0, 0.25, 0.5, 0.75, 1].map(f => `<span>${formatPrecise(f * data.duration)}</span>`).join("")
+          : "";
         renderSegmentsList();
         updateTimelineVisuals();
         updateEditorSummary();
@@ -1802,18 +823,16 @@
       }
       list.innerHTML = editorState.segments.map((s, idx) => {
         const dur = (s.end - s.start).toFixed(1);
-        const labelHtml = s.label ? `<strong style="margin-left:6px;">${escHtml(s.label)}</strong>` : "";
         return `
-          <div class="segment-item">
-            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-              <span class="seg-idx">#${idx + 1}</span>
-              <span class="mono" style="font-size:12px;">${formatPrecise(s.start)} → ${formatPrecise(s.end)} (${dur}s)</span>
-              ${labelHtml}
+          <div class="cut">
+            <span class="cut-n num">${idx + 1}</span>
+            <div class="cut-text">
+              ${s.label ? `<strong>${escHtml(s.label)}</strong>` : ""}
+              <span class="num">${formatPrecise(s.start)} a ${formatPrecise(s.end)}</span>
+              <span class="num muted">${dur} s</span>
             </div>
-            <div style="display:flex;gap:4px;">
-              <button class="btn-secondary" style="height:28px;padding:0 9px;" onclick="previewSegment(${idx})" title="Reproducir desde aquí">▶</button>
-              <button class="btn-danger-ghost" style="height:28px;width:28px;" onclick="removeSegment(${idx})" title="Eliminar corte">✕</button>
-            </div>
+            <button class="btn btn-quiet" onclick="previewSegment(${idx})">Reproducir</button>
+            <button class="btn btn-remove" onclick="removeSegment(${idx})" title="Quitar corte" aria-label="Quitar corte ${idx + 1}">✕</button>
           </div>`;
       }).join("");
     }
@@ -1827,10 +846,10 @@
         draft.classList.add("hidden");
         return;
       }
-      container.innerHTML = editorState.segments.map(s => {
+      container.innerHTML = editorState.segments.map((s, idx) => {
         const left = (s.start / dur) * 100;
         const width = Math.max(0.8, ((s.end - s.start) / dur) * 100);
-        return `<div class="timeline-seg-block" style="left:${left}%;width:${width}%;"></div>`;
+        return `<div class="timeline-cut" style="left:${left}%;width:${width}%;">${escHtml(s.label || idx + 1)}</div>`;
       }).join("");
 
       const ds = parseFloat(document.getElementById("seg-start-input").value);
@@ -1846,8 +865,8 @@
 
     function setEditorMode(audioOnly) {
       editorState.audioOnly = audioOnly;
-      document.getElementById("mode-video-btn").classList.toggle("active", !audioOnly);
-      document.getElementById("mode-audio-btn").classList.toggle("active", audioOnly);
+      setActive(document.getElementById("mode-video-btn"), !audioOnly);
+      setActive(document.getElementById("mode-audio-btn"), audioOnly);
       document.getElementById("ed-video-options").classList.toggle("hidden", audioOnly);
       document.getElementById("ed-audio-options").classList.toggle("hidden", !audioOnly);
       updateEditorSummary();
@@ -1856,15 +875,15 @@
     function setAudioFormat(fmt) {
       editorState.audioFormat = fmt;
       document.querySelectorAll("[data-audiofmt]").forEach(b => {
-        b.classList.toggle("active", b.dataset.audiofmt === fmt);
+        setActive(b, b.dataset.audiofmt === fmt);
       });
       updateEditorSummary();
     }
 
     function setResolution(res) {
       editorState.resolution = res;
-      document.querySelectorAll("#ed-res-chips .chip-btn").forEach(b => {
-        b.classList.toggle("active", (res === null && b.dataset.res === "") || Number(b.dataset.res) === res);
+      document.querySelectorAll("#ed-res-chips .choice").forEach(b => {
+        setActive(b, (res === null && b.dataset.res === "") || Number(b.dataset.res) === res);
       });
       updateEditorSummary();
     }
@@ -1872,8 +891,8 @@
     function setFps(fps) {
       editorState.fps = fps;
       document.getElementById("ed-fps-custom").value = fps ? String(fps) : "";
-      document.querySelectorAll("#ed-fps-chips .chip-btn").forEach(b => {
-        b.classList.toggle("active", (fps === null && b.dataset.fps === "") || Number(b.dataset.fps) === fps);
+      document.querySelectorAll("#ed-fps-chips .choice").forEach(b => {
+        setActive(b, (fps === null && b.dataset.fps === "") || Number(b.dataset.fps) === fps);
       });
       updateEditorSummary();
     }
@@ -1881,8 +900,8 @@
     function onCustomFpsInput() {
       const val = parseFloat(document.getElementById("ed-fps-custom").value);
       editorState.fps = (!Number.isNaN(val) && val >= 1 && val <= 60) ? val : null;
-      document.querySelectorAll("#ed-fps-chips .chip-btn").forEach(b => {
-        b.classList.toggle("active", (editorState.fps === null && b.dataset.fps === "") || Number(b.dataset.fps) === editorState.fps);
+      document.querySelectorAll("#ed-fps-chips .choice").forEach(b => {
+        setActive(b, (editorState.fps === null && b.dataset.fps === "") || Number(b.dataset.fps) === editorState.fps);
       });
       updateEditorSummary();
     }
@@ -1890,8 +909,8 @@
     function setSpeed(spd) {
       editorState.speed = spd;
       document.getElementById("ed-speed-custom").value = String(spd);
-      document.querySelectorAll("#ed-speed-chips .chip-btn").forEach(b => {
-        b.classList.toggle("active", Number(b.dataset.speed) === spd);
+      document.querySelectorAll("#ed-speed-chips .choice").forEach(b => {
+        setActive(b, Number(b.dataset.speed) === spd);
       });
       updateEditorSummary();
     }
@@ -1900,8 +919,8 @@
       const val = parseFloat(document.getElementById("ed-speed-custom").value);
       if (!Number.isNaN(val) && val >= 0.25 && val <= 8) {
         editorState.speed = val;
-        document.querySelectorAll("#ed-speed-chips .chip-btn").forEach(b => {
-          b.classList.toggle("active", Number(b.dataset.speed) === val);
+        document.querySelectorAll("#ed-speed-chips .choice").forEach(b => {
+          setActive(b, Number(b.dataset.speed) === val);
         });
         updateEditorSummary();
       }
@@ -1911,7 +930,7 @@
       const box = document.getElementById("ed-summary-box");
       const btnText = document.getElementById("ed-export-btn-text");
       if (!editorState.probe) {
-        box.innerHTML = `<span><strong>Resumen:</strong> Carga un video para configurar la exportación.</span>`;
+        box.innerHTML = `<span>Carga un video para ver aquí el resultado de la exportación.</span>`;
         btnText.textContent = "Exportar video";
         return;
       }
@@ -1923,14 +942,14 @@
 
       const formatDesc = editorState.audioOnly
         ? `Solo audio (${editorState.audioFormat.toUpperCase()})`
-        : `MP4 · ${editorState.resolution ? editorState.resolution + "p" : "Res. original"} · ${editorState.fps ? editorState.fps + " fps" : "FPS original"}`;
+        : `MP4, ${editorState.resolution ? editorState.resolution + "p" : "resolución original"}, ${editorState.fps ? editorState.fps + " fps" : "fps originales"}`;
       const clipDesc = nSegs > 0
         ? `${nSegs} ${nSegs === 1 ? "archivo separado" : "archivos separados"}`
         : "Video completo (1 archivo)";
 
       box.innerHTML = `
         <span><strong>Salida:</strong> ${escHtml(formatDesc)}</span>
-        <span><strong>Cortes:</strong> ${clipDesc} · Velocidad ${editorState.speed}x</span>
+        <span><strong>Cortes:</strong> ${clipDesc}, a ${editorState.speed}x</span>
         <span><strong>Duración resultante:</strong> ${formatPrecise(outDur)}</span>
       `;
 
@@ -1955,7 +974,7 @@
       pBox.classList.remove("hidden");
       pFill.style.width = "0%";
       pPct.textContent = "0%";
-      pStatus.textContent = "Iniciando FFmpeg...";
+      pStatus.textContent = "Preparando exportación...";
 
       try {
         const res = await fetch("/api/editor/process", {
@@ -2016,22 +1035,13 @@
       }
       card.classList.remove("hidden");
       list.innerHTML = outputs.map(out => {
-        const dims = out.width && out.height ? ` · ${out.width}×${out.height} · ${out.fps}fps` : "";
-        return `
-          <div class="lib-row">
-            <div class="lib-meta">
-              <p class="lib-name">${escHtml(out.filename)}</p>
-              <p class="lib-sub"><span>${formatPrecise(out.duration)}</span><span>·</span><span>${formatBytes(out.size_bytes)}${dims}</span></p>
-            </div>
-            <div class="lib-actions">
-              <button class="btn-secondary" onclick="revealInFinder(${JSON.stringify(out.rel_path).replace(/"/g, '&quot;')})">Ver en Finder</button>
-            </div>
-          </div>`;
+        const dims = out.width && out.height ? `<span>${out.width}×${out.height}</span><span>${out.fps} fps</span>` : "";
+        return fileTile(out, `<span>${formatPrecise(out.duration)}</span><span>${formatBytes(out.size_bytes)}</span>${dims}`, false);
       }).join("");
+      card.scrollIntoView({ block: "nearest" });
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      syncThemeIcons();
       refreshLibrary();
     });
   </script>

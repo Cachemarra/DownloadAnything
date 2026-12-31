@@ -2,387 +2,66 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>About – Download Anything</title>
   <meta name="description" content="About Download Anything — a private, local desktop application for downloading video and audio. Zero central servers, 100% local processing."/>
-
-  <!-- Favicon -->
   <link rel="icon" type="image/png" href="/static/logo_icon.png"/>
-  <link rel="shortcut icon" type="image/png" href="/static/logo_icon.png"/>
   <link rel="apple-touch-icon" href="/static/logo_icon.png"/>
-
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet"/>
-
-  <style>
-    /* ---- Studio Vellum Tokens ---- */
-    :root {
-      --color-bg:               #f8f6fb;
-      --color-surface-low:      #ffffff;
-      --color-surface-mid:      #f1edf7;
-      --color-surface-high:     #e9e3f2;
-      --color-surface-highest:  #dfd7eb;
-      --color-on-surface:       #18151f;
-      --color-on-surface-var:   #534d62;
-      --color-outline:          #7c758c;
-      --color-outline-var:      rgba(79, 55, 138, 0.16);
-      --color-primary:          #5b3fa6;
-      --color-on-primary:       #ffffff;
-      --color-primary-container:#5b3fa6;
-      --color-on-primary-container: #e0d2ff;
-      --color-secondary:        #63597c;
-      --color-secondary-container: #e1d4fd;
-      --color-tertiary:         #a47916;
-      --color-tertiary-container:#f5e6bf;
-      --color-on-tertiary-container:#503d00;
-      --shadow-card: 0 8px 30px rgba(32, 22, 58, 0.06), 0 1px 3px rgba(24, 21, 31, 0.04);
-    }
-    .dark {
-      --color-bg:               #100f14;
-      --color-surface-low:      #18161f;
-      --color-surface-mid:      #201d29;
-      --color-surface-high:     #282433;
-      --color-surface-highest:  #342f42;
-      --color-on-surface:       #efecf6;
-      --color-on-surface-var:   #b9b2c9;
-      --color-outline:          #867e98;
-      --color-outline-var:      rgba(255, 255, 255, 0.09);
-      --color-primary:          #c9b4ff;
-      --color-on-primary:       #1c103b;
-      --color-primary-container:#4f378a;
-      --color-on-primary-container: #e9ddff;
-      --color-secondary:        #cdc0e9;
-      --color-secondary-container: #4b4263;
-      --color-tertiary:         #e8c366;
-      --color-tertiary-container:#594400;
-      --color-on-tertiary-container:#ffe089;
-      --shadow-card: 0 10px 32px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.04) inset;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background-color: var(--color-bg);
-      color: var(--color-on-surface);
-      font-family: "Hanken Grotesk", sans-serif;
-      font-size: 16px;
-      line-height: 1.7;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      -webkit-font-smoothing: antialiased;
-      transition: background-color 0.25s ease, color 0.25s ease;
-      position: relative;
-    }
-
-    /* Paper Texture Background Overlay */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      background-image: url("/static/paper_texture.png");
-      background-repeat: repeat;
-      background-size: 320px 320px;
-      pointer-events: none;
-      z-index: 9999;
-      opacity: 0.16;
-      mix-blend-mode: multiply;
-    }
-
-    .dark body::before,
-    html.dark body::before {
-      opacity: 0.10;
-      mix-blend-mode: overlay;
-    }
-
-    /* Header */
-    .app-header {
-      background-color: var(--color-bg);
-      border-bottom: 1px solid var(--color-outline-var);
-      height: 72px;
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-    .header-inner {
-      max-width: 1200px; margin: 0 auto; padding: 0 24px;
-      display: flex; justify-content: space-between; align-items: center; height: 100%;
-    }
-    .brand-link {
-      display: inline-flex; align-items: center; gap: 10px;
-      font-family: "Newsreader", serif;
-      font-size: clamp(20px, 3.5vw, 26px);
-      font-weight: 600; color: var(--color-primary);
-      text-decoration: none; letter-spacing: -0.01em; transition: opacity 0.15s ease;
-    }
-    .brand-link:hover { opacity: 0.8; }
-    .brand-logo-icon { height: 32px; width: auto; object-fit: contain; }
-
-    /* Toggle Slider */
-    .theme-toggle { display:flex; align-items:center; gap:8px; cursor:pointer; background:none; border:none; padding:4px; }
-    .toggle-icon  { font-size:19px; color:var(--color-on-surface-var); }
-    .theme-toggle-track {
-      position:relative; width:44px; height:24px; border-radius:9999px;
-      background-color:var(--color-outline-var); transition:background-color 0.25s ease; cursor:pointer; flex-shrink:0;
-    }
-    .dark .theme-toggle-track { background-color: var(--color-primary-container); }
-    .theme-toggle-thumb {
-      position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:9999px;
-      background-color: var(--color-on-primary);
-      transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), background-color 0.25s ease;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.18);
-    }
-    .dark .theme-toggle-thumb { transform:translateX(20px); background-color:var(--color-primary); }
-
-    /* Hero */
-    main { flex: 1; padding: 64px 24px 80px; }
-    .content-wrapper { max-width: 760px; margin: 0 auto; }
-
-    .back-btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.05em;
-      color: var(--color-on-surface-var); text-decoration: none; margin-bottom: 40px; transition: color 0.15s ease;
-    }
-    .back-btn:hover { color: var(--color-primary); }
-    .back-btn .material-symbols-outlined { font-size: 16px; }
-
-    .page-eyebrow {
-      font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 500;
-      letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-primary); margin-bottom: 12px;
-    }
-    .page-title {
-      font-family: "Newsreader", serif; font-size: clamp(32px, 6vw, 52px);
-      font-weight: 500; line-height: 1.1; letter-spacing: -0.02em;
-      color: var(--color-on-surface); margin-bottom: 20px;
-    }
-    .page-tagline {
-      font-size: 18px; line-height: 1.6; color: var(--color-on-surface-var);
-      max-width: 620px; margin-bottom: 48px;
-    }
-
-    /* Feature pills */
-    .pill-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 56px; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.04em;
-      background-color: color-mix(in srgb, var(--color-primary-container) 12%, transparent);
-      color: var(--color-primary);
-      border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
-      border-radius: 9999px; padding: 6px 14px;
-    }
-    .pill .material-symbols-outlined { font-size: 14px; }
-
-    /* Cards grid */
-    .cards-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 48px; }
-    @media (min-width: 600px) { .cards-grid { grid-template-columns: 1fr 1fr; } }
-
-    .info-card {
-      background-color: var(--color-surface-low);
-      border: 1px solid var(--color-outline-var);
-      border-radius: 12px;
-      padding: 24px;
-      box-shadow: var(--shadow-card);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-    .card-icon-bg {
-      width: 44px; height: 44px; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      margin-bottom: 16px; font-size: 22px;
-    }
-    .icon-primary  { background-color: color-mix(in srgb, var(--color-primary-container) 18%, transparent); color: var(--color-primary); }
-    .icon-secondary{ background-color: color-mix(in srgb, var(--color-secondary-container) 40%, transparent); color: var(--color-secondary); }
-    .icon-tertiary { background-color: color-mix(in srgb, var(--color-tertiary-container) 40%, transparent); color: var(--color-tertiary); }
-
-    .card-title  { font-family: "Newsreader", serif; font-size: 18px; font-weight: 500; color: var(--color-on-surface); margin-bottom: 8px; }
-    .card-body   { font-size: 14px; color: var(--color-on-surface-var); line-height: 1.6; }
-
-    /* Tech stack section */
-    .section-heading {
-      font-family: "Newsreader", serif; font-size: 24px; font-weight: 500;
-      color: var(--color-on-surface); margin-bottom: 20px; padding-bottom: 12px;
-      border-bottom: 1px solid var(--color-surface-high);
-    }
-    .tech-row { display: flex; flex-direction: column; gap: 12px; margin-bottom: 48px; }
-    .tech-item {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 18px; border-radius: 8px; background-color: var(--color-surface-low);
-      border: 1px solid color-mix(in srgb, var(--color-outline-var) 50%, transparent);
-    }
-    .tech-name  { font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 600; color: var(--color-on-surface); }
-    .tech-desc  { font-size: 13px; color: var(--color-on-surface-var); }
-    .tech-badge {
-      font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 500;
-      letter-spacing: 0.06em; text-transform: uppercase;
-      background-color: color-mix(in srgb, var(--color-primary-container) 12%, transparent);
-      color: var(--color-primary);
-      border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
-      border-radius: 9999px; padding: 3px 10px;
-    }
-
-    /* Footer */
-    .app-footer {
-      background-color: var(--color-surface-low);
-      border-top: 1px solid var(--color-outline-var);
-      padding: 28px 24px;
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-    .footer-inner {
-      max-width: 1200px; margin: 0 auto;
-      display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
-    }
-    @media (min-width: 768px) {
-      .footer-inner { flex-direction: row; justify-content: space-between; text-align: left; }
-    }
-    .footer-copy { font-size: 13px; color: var(--color-on-surface-var); }
-    .footer-link {
-      font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.05em;
-      color: var(--color-on-surface-var); text-decoration: none; transition: color 0.15s ease;
-    }
-    .footer-link:hover { color: var(--color-primary); text-decoration: underline; text-underline-offset: 4px; }
-    .footer-links { display: flex; gap: 16px; align-items: center; }
-  </style>
+  <!-- Headings only; offline they fall back to the system rounded font -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@700;800&display=swap"/>
+  <link rel="stylesheet" href="/static/app.css"/>
+  <script src="/static/theme.js"></script>
 </head>
 <body>
 
-  <!-- Header -->
   <header class="app-header">
     <div class="header-inner">
-      <a href="/" class="brand-link">
-        <img src="/static/logo_icon.png" alt="Download Anything Logo" class="brand-logo-icon"/>
-        <span>Download Anything</span>
-      </a>
-      <button class="theme-toggle" title="Toggle dark / light mode" aria-label="Toggle dark / light mode" onclick="toggleTheme()">
-        <span class="material-symbols-outlined toggle-icon">light_mode</span>
-        <div class="theme-toggle-track" role="switch" id="toggle-track">
-          <div class="theme-toggle-thumb"></div>
-        </div>
-        <span class="material-symbols-outlined toggle-icon">dark_mode</span>
-      </button>
+      <a href="/" class="brand">Download Anything</a>
+      <div class="header-actions">
+        <a class="bar-btn" href="/" style="text-decoration:none">Back to the app</a>
+        <button class="bar-btn" onclick="toggleTheme()" title="Toggle dark or light mode" aria-label="Toggle dark or light mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- Main -->
-  <main>
-    <div class="content-wrapper">
-      <a href="/" class="back-btn">
-        <span class="material-symbols-outlined">arrow_back</span>
-        Back to home
-      </a>
+  <main class="prose">
+    <h1>About Download Anything</h1>
+    <p class="lead">A private, local desktop application to save video and audio directly on your device: zero central servers, zero tracking, 100% user-directed.</p>
 
-      <p class="page-eyebrow">About the project</p>
-      <h1 class="page-title">Download Anything</h1>
-      <p class="page-tagline">A private, local desktop application to save video and audio directly on your device — zero central servers, zero tracking, 100% user-directed.</p>
+    <h2>Local Desktop Architecture</h2>
+    <p>Download Anything is a local software application running directly on your computer. We do not host or operate central backend servers. All network requests connect directly from your machine to the source media provider.</p>
 
-      <!-- Feature pills -->
-      <div class="pill-row">
-        <span class="pill"><span class="material-symbols-outlined">desktop_windows</span>Local Desktop App</span>
-        <span class="pill"><span class="material-symbols-outlined">dns_off</span>No Central Servers</span>
-        <span class="pill"><span class="material-symbols-outlined">shield</span>100% Local Privacy</span>
-        <span class="pill"><span class="material-symbols-outlined">audio_file</span>MP3 &amp; MP4</span>
-        <span class="pill"><span class="material-symbols-outlined">movie_edit</span>Built-in Video Editor</span>
-        <span class="pill"><span class="material-symbols-outlined">hd</span>Up to 4K Ultra HD</span>
-      </div>
+    <h2>Complete Local Privacy</h2>
+    <p>We collect zero personal data, logs, or search histories. Media streams are fetched and processed locally on your machine via open-source engines (<code>yt-dlp</code> and <code>ffmpeg</code>) and saved directly to your local drive.</p>
 
-      <!-- Info cards -->
-      <div class="cards-grid">
-        <div class="info-card">
-          <div class="card-icon-bg icon-primary">
-            <span class="material-symbols-outlined">desktop_windows</span>
-          </div>
-          <h3 class="card-title">Local Desktop Architecture</h3>
-          <p class="card-body">Download Anything is a local software application running directly on your computer. We do not host or operate central backend servers. All network requests connect directly from your machine to the source media provider.</p>
-        </div>
-        <div class="info-card">
-          <div class="card-icon-bg icon-secondary">
-            <span class="material-symbols-outlined">shield</span>
-          </div>
-          <h3 class="card-title">Complete Local Privacy</h3>
-          <p class="card-body">We collect zero personal data, logs, or search histories. Media streams are fetched and processed locally on your machine via open-source engines (`yt-dlp` and `ffmpeg`) and saved directly to your local drive.</p>
-        </div>
-        <div class="info-card">
-          <div class="card-icon-bg icon-tertiary">
-            <span class="material-symbols-outlined">code</span>
-          </div>
-          <h3 class="card-title">Open Engine</h3>
-          <p class="card-body">Powered by industry-standard open-source tools (`yt-dlp` and `FastAPI`). The software gives you transparent, direct control over media formats, audio extraction (MP3 up to 320kbps), and video resolutions (144p to 4K).</p>
-        </div>
-        <div class="info-card">
-          <div class="card-icon-bg icon-primary">
-            <span class="material-symbols-outlined">gavel</span>
-          </div>
-          <h3 class="card-title">User Responsibility</h3>
-          <p class="card-body">Because this application runs locally under your control, any content downloaded is the sole legal responsibility of the user. Please ensure compliance with applicable copyright laws and platform terms.</p>
-        </div>
-      </div>
+    <h2>Open Engine</h2>
+    <p>Powered by industry-standard open-source tools (<code>yt-dlp</code> and <code>FastAPI</code>). The software gives you transparent, direct control over media formats, audio extraction (MP3 up to 320kbps), and video resolutions (144p to 4K).</p>
 
-      <!-- Tech Stack -->
-      <h2 class="section-heading">Built with</h2>
-      <div class="tech-row">
-        <div class="tech-item">
-          <div>
-            <div class="tech-name">FastAPI + Uvicorn</div>
-            <div class="tech-desc">Local async Python backend runtime running on your machine</div>
-          </div>
-          <span class="tech-badge">Local Runtime</span>
-        </div>
-        <div class="tech-item">
-          <div>
-            <div class="tech-name">yt-dlp</div>
-            <div class="tech-desc">Open-source engine for direct client-to-source media extraction</div>
-          </div>
-          <span class="tech-badge">Engine</span>
-        </div>
-        <div class="tech-item">
-          <div>
-            <div class="tech-name">FFmpeg</div>
-            <div class="tech-desc">Local multimedia engine for trimming, scaling, FPS/speed control, and audio extraction</div>
-          </div>
-          <span class="tech-badge">Media Core</span>
-        </div>
-        <div class="tech-item">
-          <div>
-            <div class="tech-name">Studio Vellum + WKWebView</div>
-            <div class="tech-desc">Native macOS desktop window with adaptive light/dark studio interface</div>
-          </div>
-          <span class="tech-badge">Interface</span>
-        </div>
-      </div>
+    <h2>User Responsibility</h2>
+    <p>Because this application runs locally under your control, any content downloaded is the sole legal responsibility of the user. Please ensure compliance with applicable copyright laws and platform terms.</p>
 
-      <!-- Version -->
-      <p style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--color-outline); text-align:center;">
-        Version 2.0.0 &nbsp;·&nbsp; Desktop Edition &nbsp;·&nbsp; © 2026 Download Anything
-      </p>
-    </div>
+    <h2>Built with</h2>
+    <dl>
+      <dt>FastAPI + Uvicorn</dt>
+      <dd>Local async Python backend runtime running on your machine</dd>
+      <dt>yt-dlp</dt>
+      <dd>Open-source engine for direct client-to-source media extraction</dd>
+      <dt>FFmpeg</dt>
+      <dd>Local multimedia engine for trimming, scaling, FPS/speed control, and audio extraction</dd>
+      <dt>WKWebView</dt>
+      <dd>Native macOS desktop window with light and dark themes</dd>
+    </dl>
+    <p class="muted">Version 2.0.0</p>
   </main>
 
-  <!-- Footer -->
   <footer class="app-footer">
     <div class="footer-inner">
-      <a href="/" class="brand-link" style="font-size:20px;">Download Anything</a>
-      <p class="footer-copy">© 2026 Download Anything. Handcrafted for your archives.</p>
-      <nav class="footer-links">
-        <a class="footer-link" href="/privacy-policy">Privacy Policy</a>
-        <span style="color:var(--color-outline-var);">·</span>
-        <a class="footer-link" href="/about">About</a>
-      </nav>
+      <span>© 2026 Download Anything</span>
+      <nav><a href="/privacy-policy">Privacy Policy</a><a href="/about">About</a></nav>
     </div>
   </footer>
-
-  <script>
-    (function () {
-      const stored = localStorage.getItem("theme");
-      if (stored === "dark") document.documentElement.classList.add("dark");
-    })();
-    function toggleTheme() {
-      const isDark = document.documentElement.classList.toggle("dark");
-      localStorage.setItem("theme", isDark ? "dark" : "light");
-      document.getElementById("toggle-track").setAttribute("aria-checked", isDark ? "true" : "false");
-    }
-    document.addEventListener("DOMContentLoaded", function () {
-      const isDark = document.documentElement.classList.contains("dark");
-      document.getElementById("toggle-track").setAttribute("aria-checked", isDark ? "true" : "false");
-    });
-  </script>
 </body>
 </html>

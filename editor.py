@@ -419,3 +419,18 @@ def run_edit_job(
         progress_cb(100, total, total, "¡Completado!")
 
     return outputs
+
+
+def make_thumbnail(src: pathlib.Path, dest: pathlib.Path, ffmpeg_dir: str | None = None) -> None:
+    """Write a preview image: a representative frame for video, the waveform for audio."""
+    cmd = [get_ffmpeg_path(ffmpeg_dir), "-v", "error", "-y"]
+    if src.suffix.lower() in VIDEO_EXTENSIONS:
+        # 10% in skips the black frames and title cards most videos open with.
+        start = probe_media(src, ffmpeg_dir)["duration"] * 0.1
+        cmd += ["-ss", f"{start:.2f}", "-i", str(src), "-vf", "thumbnail=30,scale=640:-2"]
+    else:
+        wave = "aformat=channel_layouts=mono,showwavespic=s=640x360:colors=0x2a1430"
+        cmd += ["-i", str(src), "-filter_complex", wave]
+    subprocess.run([*cmd, "-frames:v", "1", str(dest)], check=True, capture_output=True, timeout=60)
+    if not dest.is_file():
+        raise RuntimeError("FFmpeg produced no preview image.")

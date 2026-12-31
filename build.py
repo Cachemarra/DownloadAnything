@@ -315,6 +315,8 @@ def run_pyinstaller():
     if sys.platform.startswith("darwin"):
         app_bundle = DIST_DIR / f"{app_name}.app"
         _patch_macos_plist(app_bundle, version_str)
+        # Editing Info.plist breaks PyInstaller's ad-hoc signature, so sign again.
+        subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(app_bundle)], check=True)
         create_macos_dmg(app_bundle, version_str)
 
 
